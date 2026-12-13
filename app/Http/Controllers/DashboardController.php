@@ -159,6 +159,22 @@ class DashboardController extends Controller
                 ->groupBy('status')
                 ->get();
 
+            // 10. Profit & Loss Summary
+            $plRevenue = (float) $totalSalesVolume;
+            $plProductCost = (float) DB::table('sales_order_items')
+                ->join('sales_orders', 'sales_order_items.sales_order_id', '=', 'sales_orders.id')
+                ->join('products', 'sales_order_items.product_id', '=', 'products.id')
+                ->where('sales_orders.team_id', $team->id)
+                ->where('sales_orders.status', '!=', 'cancelled')
+                ->whereNull('sales_orders.deleted_at')
+                ->sum(DB::raw('sales_order_items.quantity * products.cost_price'));
+            $plGrossProfit = $plRevenue - $plProductCost;
+            $plExpenses = (float) DB::table('expenses')
+                ->where('team_id', $team->id)
+                ->sum('amount');
+            $plNetProfit = $plGrossProfit - $plExpenses;
+            $plMarginPercent = $plRevenue > 0 ? round(($plNetProfit / $plRevenue) * 100, 1) : 0.0;
+
             return [
                 'totalValuation'          => $totalValuation,
                 'totalProducts'           => $totalProducts,
@@ -172,6 +188,14 @@ class DashboardController extends Controller
                 'salesTrend'              => $salesTrend,
                 'categoryDistribution'    => $categoryDistribution,
                 'orderStatusDistribution' => $orderStatusDistribution,
+                'profitLossSummary'       => [
+                    'revenue'        => $plRevenue,
+                    'product_cost'   => $plProductCost,
+                    'gross_profit'   => $plGrossProfit,
+                    'expenses'       => $plExpenses,
+                    'net_profit'     => $plNetProfit,
+                    'margin_percent' => $plMarginPercent,
+                ],
             ];
         });
 

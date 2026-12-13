@@ -368,6 +368,65 @@ const totalOrdersInStatus = computed(() => {
                 </div>
             </div>
 
+            <!-- PROFIT & LOSS SUMMARY -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs space-y-4">
+                <div class="flex items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <TrendingUp class="w-4 h-4 text-emerald-600" />
+                        <h2 class="text-sm font-bold text-slate-900">{{ t('Profit & Loss Summary') }}</h2>
+                    </div>
+                    <Link :href="route('reports.profit-loss')" class="text-xs font-bold text-indigo-600 hover:text-indigo-700">
+                        {{ t('View Full P&L') }} &rarr;
+                    </Link>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ t('Revenue') }}</p>
+                        <p class="text-sm sm:text-base font-black text-slate-900 mt-1">
+                            <CurrencyDisplay :amount="$page.props.profitLossSummary?.revenue || 0" />
+                        </p>
+                    </div>
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ t('Product Cost') }}</p>
+                        <p class="text-sm sm:text-base font-black text-amber-700 mt-1">
+                            <CurrencyDisplay :amount="$page.props.profitLossSummary?.product_cost || 0" />
+                        </p>
+                    </div>
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ t('Gross Profit') }}</p>
+                        <p class="text-sm sm:text-base font-black text-indigo-600 mt-1">
+                            <CurrencyDisplay :amount="$page.props.profitLossSummary?.gross_profit || 0" />
+                        </p>
+                    </div>
+                    <div class="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3.5">
+                        <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">{{ t('Expenses') }}</p>
+                        <p class="text-sm sm:text-base font-black text-rose-600 mt-1">
+                            <CurrencyDisplay :amount="$page.props.profitLossSummary?.expenses || 0" />
+                        </p>
+                    </div>
+                    <div
+                        class="col-span-2 sm:col-span-1 rounded-xl border p-3.5"
+                        :class="($page.props.profitLossSummary?.net_profit || 0) >= 0 ? 'border-emerald-300 bg-emerald-50/60' : 'border-rose-300 bg-rose-50/60'"
+                    >
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-emerald-700">{{ t('Net Profit') }}</p>
+                            <span
+                                class="px-1.5 py-0.5 rounded text-[10px] font-bold"
+                                :class="($page.props.profitLossSummary?.net_profit || 0) >= 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'"
+                            >
+                                {{ $page.props.profitLossSummary?.margin_percent ?? 0 }}%
+                            </span>
+                        </div>
+                        <p
+                            class="text-sm sm:text-base font-black mt-1"
+                            :class="($page.props.profitLossSummary?.net_profit || 0) >= 0 ? 'text-emerald-700' : 'text-rose-700'"
+                        >
+                            <CurrencyDisplay :amount="$page.props.profitLossSummary?.net_profit || 0" />
+                        </p>
+                    </div>
+                </div>
+            </div>
+
             <!-- ATTRACTIVE CHARTS SECTION: Dual Column (Trend Graph & Category Donut Pie Chart) -->
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <!-- 1. Monthly Revenue & Procurement Bar/Curve Graph (7 Cols) -->

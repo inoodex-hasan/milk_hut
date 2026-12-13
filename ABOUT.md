@@ -15,7 +15,7 @@ Inoodex Inventory is a **single-company ERP**: one pinned workspace (`Team::firs
 | Auth | Jetstream/Fortify — email or phone login, phone-OTP password reset (BulkSMSBD, `log` driver locally), optional Cloudflare Turnstile (auto-skipped in tests) |
 | RBAC | Spatie Permission (per-team roles: `owner`, `admin`, `staff`, `viewer`) |
 | Documents | mPDF (invoices, challans, receipts, payslips, COD slips), Maatwebsite Excel exports |
-| Tests | PHPUnit, SQLite in-memory — **350 passed, 3 skipped** (`php artisan test`) |
+| Tests | PHPUnit, SQLite in-memory — **310 passed, 3 skipped** (`php artisan test`) |
 
 Scale: 278 routes · 49 models · 16 services · 60 Vue pages.
 
@@ -36,7 +36,7 @@ Vue 3 SPA (Inertia)
 
 ## Modules
 
-**Inventory & catalog** — outlets/godowns, products + variants, categories, brands, Excel import/export, batch/lot & expiry, reorder alerts, serial numbers & warranties, stock levels, adjustments, cycle counts, and manager-to-manager **inter-outlet transfers** (request → approve → dispatch → receive, partial receipts supported).
+**Inventory & catalog** — outlets/godowns, products + variants (multi-photo upload with default POS photo, preset & custom UOM), categories & brands (merged view), Excel import/export, batch/lot & expiry, reorder alerts, stock levels, adjustments, cycle counts, and manager-to-manager **inter-outlet transfers** (request → approve → dispatch → receive, partial receipts supported).
 
 **Procurement** — vendors (with opening balances that auto-create `PO-OPEN-*` + journal), purchase orders (draft → ordered → partially received → received; short-receive recreates the vendor due), vendor dues & payment vouchers.
 
@@ -46,36 +46,32 @@ Vue 3 SPA (Inertia)
 
 **Remote (manual) sales** — see `MANUAL_SALE_PLAN.md`. Channel orders (call/WhatsApp/Messenger): Owner creates → GPS/stock-aware outlet suggestion (manual override allowed) → outlet manager accepts (stock reserved) or rejects → own-staff rider assigned (snapshot details + vehicle) → handover (stock deducted, challan auto-created) → delivered with COD collected → manager verifies cash, deposits to outlet account, records any discrepancy → sale completes. Failed delivery restocks goods and cancels the sale. COD register reports expected/collected/verified/discrepancy/held-per-rider, per outlet, plus cash refunds issued. Orders pending outlet acceptance >24h are flagged.
 
-**Workshop** — service tickets with spare-parts stock depletion, labor charges, token/invoice PDFs.
-
-**Projects** — job costing: items, costs, client bills, payments.
-
 **HR & finance ops** — employees, monthly payroll with payslip PDFs, expense categories & daily expenses.
 
 **Financial accounts & reconciliation** — cash/bank/MFS accounts, bank reconciliation, full double-entry statements (trial balance, P&L, balance sheet, general ledger, cash book).
 
-**Reports** — financial summary (7 date presets; sales/purchase/expense/revenue scopes; multi-sheet Excel + mPDF), stock valuation, low stock, movements, batch expiry, stock aging, profitability.
+**Reports & Dashboard** — Dashboard includes KPI cards + Profit & Loss summary; Reports include financial summary (7 date presets; sales/purchase/expense/revenue scopes; multi-sheet Excel + mPDF), stock valuation, low stock, movements, batch expiry, stock aging, profitability.
 
-**Settings** — company branding/currency/invoice templates & PDF margins, order custom charges (landed costs), team members/roles/outlet assignments, maintenance mode & SMS gateway.
+**Settings** — company branding/currency/invoice templates & PDF margins, team members/roles/outlet assignments, maintenance mode & SMS gateway.
 
 ## Key entities
 
-`teams` · `users` (+memberships with outlet assignment) · `warehouses` (outlets/godowns, GPS + delivery radius + accepts-remote flag) · `products`/variants/categories/brands/serials · `stock_levels`/`stock_movements` · `suppliers`/`purchase_orders`/`vendor_dues` · `customers` (geo fields) · `sales_orders` (`sales_channel` pos/remote, `order_source`)/items/serials · `remote_sale_deliveries` (rider + COD trail) · `stock_transfer_requests`/items · `quotations` · `delivery_challans` · `product_returns` (refund transaction tracking) · `service_tickets` · `projects`/costs/bills · `employees`/`payrolls`/`expenses` · `financial_accounts`/`financial_transactions` · `chart_of_accounts`/`journal_entries` · `site_settings`.
+`teams` · `users` (+memberships with outlet assignment) · `warehouses` (outlets/godowns, GPS + delivery radius + accepts-remote flag) · `products`/variants/categories/brands · `stock_levels`/`stock_movements` · `suppliers`/`purchase_orders`/`vendor_dues` · `customers` (geo fields) · `sales_orders` (`sales_channel` pos/remote, `order_source`)/items · `remote_sale_deliveries` (rider + COD trail) · `stock_transfer_requests`/items · `quotations` · `delivery_challans` · `product_returns` (refund transaction tracking) · `employees`/`payrolls`/`expenses` · `financial_accounts`/`financial_transactions` · `chart_of_accounts`/`journal_entries` · `site_settings`.
 
 ## Running & testing
 
 ```bash
 composer install && npm install
 cp .env.example .env && php artisan key:generate   # set MySQL DB_* in .env
-php artisan migrate --seed                          # owner: admin@company.com / password (change it!)
+php artisan migrate --seed                          # owner: hello@admin.com / admin12345 (change it!)
 php artisan storage:link && npm run build
 php artisan serve
-php artisan test                                    # 350 passed, 3 skipped
+php artisan test                                    # 310 passed, 3 skipped
 php artisan view:clear                              # after dependency changes
 php artisan optimize:clear                          # after deploying new routes (Ziggy cache 1h)
 ```
 
-Seeded login is `admin@company.com` / `password` — change it outside local development. There are no scheduled commands (`routes/console.php` is intentionally empty).
+Seeded login is `hello@admin.com` / `admin12345` — change it outside local development. There are no scheduled commands (`routes/console.php` is intentionally empty).
 
 ## History note
 

@@ -50,6 +50,16 @@ const form = useForm({
     })),
 });
 
+const PRESET_UNITS = ['pcs', 'ltr', 'ml', 'kg', 'g', 'pkt', 'box', 'bottle', 'jar', 'cup', 'set'];
+const unitMode = ref(PRESET_UNITS.includes(form.unit) ? form.unit : 'custom');
+function onUnitModeChange() {
+    if (unitMode.value === 'custom') {
+        if (PRESET_UNITS.includes(form.unit)) form.unit = '';
+    } else {
+        form.unit = unitMode.value;
+    }
+}
+
 const newImagePreviews = ref([]);
 
 const toPublicUrl = (path) => {
@@ -596,17 +606,32 @@ function submit() {
 
                     <div>
                         <label class="block text-xs font-semibold text-slate-700 mb-1">Unit of Measure *</label>
-                        <select 
-                            v-model="form.unit" 
-                            class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 uppercase"
+                        <select
+                            v-model="unitMode"
+                            @change="onUnitModeChange"
+                            class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
                         >
-                            <option value="pcs">Pieces (PCS)</option>
-                            <option value="box">Box (BOX)</option>
-                            <option value="set">Set (SET)</option>
-                            <option value="kg">Kilogram (KG)</option>
-                            <option value="m">Meter (M)</option>
-                            <option value="pkt">Packet (PKT)</option>
+                            <option value="pcs">Pieces (pcs)</option>
+                            <option value="ltr">Liter (ltr)</option>
+                            <option value="ml">Milliliter (ml)</option>
+                            <option value="kg">Kilogram (kg)</option>
+                            <option value="g">Gram (g)</option>
+                            <option value="pkt">Packet (pkt)</option>
+                            <option value="box">Box (box)</option>
+                            <option value="bottle">Bottle (bottle)</option>
+                            <option value="jar">Jar (jar)</option>
+                            <option value="cup">Cup (cup)</option>
+                            <option value="set">Set (set)</option>
+                            <option value="custom">Other (Custom)...</option>
                         </select>
+                        <input
+                            v-if="unitMode === 'custom'"
+                            type="text"
+                            v-model="form.unit"
+                            placeholder="Enter custom unit (e.g. tray, dozen)"
+                            class="w-full mt-2 px-3 py-2 rounded-xl text-xs border border-slate-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100"
+                        />
+                        <p v-if="form.errors.unit" class="text-[11px] text-rose-600 mt-1">{{ form.errors.unit }}</p>
                     </div>
                 </div>
             </div>
