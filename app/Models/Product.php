@@ -23,6 +23,7 @@ class Product extends Model
         'sku',
         'barcode',
         'image',
+        'images',
         'description',
         'unit',
         'cost_price',
@@ -46,12 +47,14 @@ class Product extends Model
         'has_variants' => 'boolean',
         'is_serialized' => 'boolean',
         'is_active' => 'boolean',
+        'images' => 'array',
     ];
 
     protected $appends = [
         'selling_price',
         'sale_price',
         'image_url',
+        'image_urls',
     ];
 
     public function getImageUrlAttribute(): ?string
@@ -63,6 +66,21 @@ class Product extends Model
             return $this->image;
         }
         return '/storage/' . ltrim($this->image, '/');
+    }
+
+    public function getImageUrlsAttribute(): array
+    {
+        $paths = is_array($this->images) ? $this->images : [];
+        if (empty($paths) && !empty($this->image)) {
+            $paths = [$this->image];
+        }
+
+        return array_values(array_map(function ($path) {
+            if (str_starts_with($path, 'http://') || str_starts_with($path, 'https://')) {
+                return $path;
+            }
+            return '/storage/' . ltrim($path, '/');
+        }, array_filter($paths)));
     }
 
     public function getSellingPriceAttribute(): float

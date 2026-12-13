@@ -6,7 +6,6 @@ use App\Exceptions\InsufficientStockException;
 use App\Exceptions\InvalidStockOperationException;
 use App\Models\Customer;
 use App\Models\FinancialAccount;
-use App\Models\OrderChargeField;
 use App\Models\Product;
 use App\Models\SalesOrder;
 use App\Models\Team;
@@ -134,12 +133,7 @@ class SalesOrderController extends Controller
 
         $financialAccounts = app(FinancialAccountService::class)->getActiveAccountsForTeam($teamId);
 
-        $chargeFields = OrderChargeField::where('team_id', $teamId)
-            ->where('is_active', true)
-            ->whereIn('applies_to', ['sales', 'both'])
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+        $chargeFields = [];
 
         return Inertia::render('Sales/Create', [
             'customers' => $customers,
@@ -308,7 +302,7 @@ class SalesOrderController extends Controller
             return redirect()->back()->withInput()->withErrors(['items' => $e->getMessage()]);
         } catch (\Throwable $e) {
             Log::error('Sales order creation failed: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
-            return redirect()->back()->withInput()->withErrors(['general' => 'Failed to generate sales order: ' . $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['general' => 'Failed to generate sales order. Please try again.']);
         }
     }
 

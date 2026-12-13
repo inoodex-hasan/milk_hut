@@ -147,7 +147,11 @@ function executeDeleteBrand() {
 
             <!-- Filter & Action Toolbar -->
             <div class="bg-white rounded-2xl border border-slate-200/80 p-3 sm:p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-4">
-                <div class="flex flex-1 items-center gap-2">
+                <div class="flex flex-1 flex-wrap items-center gap-2">
+                    <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200/80 shrink-0">
+                        <Link :href="route('categories.index')" class="px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Categories</Link>
+                        <Link :href="route('brands.index')" class="px-3 py-1 rounded-lg text-xs font-bold bg-white text-indigo-600 shadow-xs">Brands</Link>
+                    </div>
                     <div class="relative flex-1 min-w-[140px] max-w-sm">
                         <input 
                             type="text" 

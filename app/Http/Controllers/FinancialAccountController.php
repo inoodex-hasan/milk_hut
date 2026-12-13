@@ -264,7 +264,8 @@ class FinancialAccountController extends Controller
                 ]);
             }
         } catch (\Throwable $e) {
-            Log::warning("Could not record journal entry for financial account opening balance: " . $e->getMessage());
+            Log::error("Could not record journal entry for financial account opening balance: " . $e->getMessage());
+            throw $e;
         }
     }
 }

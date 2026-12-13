@@ -32,7 +32,6 @@ const categoryFilter = ref(props.filters?.category_id || '');
 
 // Modals state
 const isAdjustModalOpen = ref(false);
-const isTransferModalOpen = ref(false);
 const isAuditModalOpen = ref(false);
 const isCameraModalOpen = ref(false);
 
@@ -48,15 +47,6 @@ const adjustForm = useForm({
     product_id: '',
     warehouse_id: props.warehouses[0]?.id || '',
     new_quantity: '',
-    reason: '',
-});
-
-// Transfer Form
-const transferForm = useForm({
-    product_id: '',
-    from_warehouse_id: props.warehouses[0]?.id || '',
-    to_warehouse_id: props.warehouses[1]?.id || '',
-    quantity: 1,
     reason: '',
 });
 
@@ -94,18 +84,6 @@ function openAdjustModal(product = null) {
     }
     adjustForm.warehouse_id = warehouseFilter.value || props.warehouses[0]?.id || '';
     isAdjustModalOpen.value = true;
-}
-
-function openTransferModal(product = null) {
-    transferForm.reset();
-    transferForm.clearErrors();
-    if (product) {
-        transferForm.product_id = product.id;
-    }
-    transferForm.from_warehouse_id = warehouseFilter.value || props.warehouses[0]?.id || '';
-    transferForm.to_warehouse_id = props.warehouses.find(w => w.id !== transferForm.from_warehouse_id)?.id || '';
-    transferForm.quantity = 1;
-    isTransferModalOpen.value = true;
 }
 
 function openAuditModal() {
@@ -300,16 +278,6 @@ function submitAdjust() {
     });
 }
 
-function submitTransfer() {
-    transferForm.post(route('inventory.transfer'), {
-        preserveScroll: true,
-        onSuccess: () => {
-            isTransferModalOpen.value = false;
-            transferForm.reset();
-        },
-    });
-}
-
 const productOptions = computed(() => {
     return (props.productsList || []).map(p => ({
         id: p.id,
@@ -401,16 +369,6 @@ const productOptions = computed(() => {
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
                         </svg>
                         <span>Audit Scan</span>
-                    </button>
-
-                    <button
-                        @click="openTransferModal()"
-                        class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-xs font-semibold shadow-xs transition-all whitespace-nowrap active:scale-95"
-                    >
-                        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                        </svg>
-                        <span>Transfer</span>
                     </button>
 
                     <button
@@ -780,111 +738,6 @@ const productOptions = computed(() => {
                             class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm shadow-indigo-600/30 transition disabled:opacity-50"
                         >
                             Save Adjustment
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </Modal>
-
-        <!-- Transfer Stock Modal -->
-        <Modal :show="isTransferModalOpen" @close="isTransferModalOpen = false" max-width="md">
-            <div class="p-6">
-                <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-                    <div>
-                        <h2 class="text-base font-extrabold text-slate-900">Inter-Outlet Stock Transfer</h2>
-                        <p class="text-xs text-slate-500 mt-0.5">Move inventory units atomically between two fulfillment hubs</p>
-                    </div>
-                    <button @click="isTransferModalOpen = false" class="text-slate-400 hover:text-slate-600 p-1">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-                        </svg>
-                    </button>
-                </div>
-
-                <form @submit.prevent="submitTransfer" class="space-y-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Select Product *</label>
-                        <SearchableSelect
-                            v-model="transferForm.product_id"
-                            :options="productOptions"
-                            labelKey="name"
-                            sublabelKey="sku"
-                            :error="transferForm.errors.product_id"
-                        />
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">From Hub *</label>
-                            <select
-                                v-model="transferForm.from_warehouse_id"
-                                required
-                                class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 focus:border-indigo-500"
-                            >
-                                <option v-for="w in warehouses" :key="w.id" :value="w.id">
-                                    {{ w.name }}
-                                </option>
-                            </select>
-                            <span v-if="transferForm.errors.from_warehouse_id" class="text-[11px] text-rose-500 font-medium mt-1 block">
-                                {{ transferForm.errors.from_warehouse_id }}
-                            </span>
-                        </div>
-
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1">To Hub *</label>
-                            <select
-                                v-model="transferForm.to_warehouse_id"
-                                required
-                                class="w-full px-3 py-2 rounded-xl text-xs border border-slate-200 focus:border-indigo-500"
-                            >
-                                <option v-for="w in warehouses" :key="w.id" :value="w.id">
-                                    {{ w.name }}
-                                </option>
-                            </select>
-                            <span v-if="transferForm.errors.to_warehouse_id" class="text-[11px] text-rose-500 font-medium mt-1 block">
-                                {{ transferForm.errors.to_warehouse_id }}
-                            </span>
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Quantity to Transfer *</label>
-                        <input
-                            type="number"
-                            step="any"
-                            min="0.01"
-                            v-model.number="transferForm.quantity"
-                            required
-                            class="w-full px-3.5 py-2 rounded-xl text-xs font-mono font-bold border border-slate-200 focus:border-indigo-500"
-                        />
-                        <span v-if="transferForm.errors.quantity" class="text-[11px] text-rose-500 font-medium mt-1 block">
-                            {{ transferForm.errors.quantity }}
-                        </span>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Transfer Notes (Optional)</label>
-                        <textarea
-                            v-model="transferForm.reason"
-                            rows="2"
-                            class="w-full px-3.5 py-2 rounded-xl text-xs border border-slate-200 focus:border-indigo-500 resize-none"
-                        ></textarea>
-                    </div>
-
-                    <div class="flex items-center justify-end gap-2.5 pt-4 border-t border-slate-100">
-                        <button
-                            type="button"
-                            @click="isTransferModalOpen = false"
-                            class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100 transition"
-                        >
-                            Cancel
-                        </button>
-                        <button
-                            type="submit"
-                            :disabled="transferForm.processing"
-                            class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm shadow-indigo-600/30 transition disabled:opacity-50"
-                        >
-                            Execute Transfer
                         </button>
                     </div>
                 </form>

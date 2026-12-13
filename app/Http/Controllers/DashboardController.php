@@ -59,9 +59,16 @@ class DashboardController extends Controller
                 ->sum('total_amount');
 
             // 4. Low Stock Products & Alerts
-            $lowStockBaseQuery = Product::where('team_id', $team->id)
-                ->where('is_active', true)
-                ->whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM stock_levels WHERE stock_levels.product_id = products.id) <= products.reorder_level');
+            $lowStockBaseQuery = Product::where('products.team_id', $team->id)
+                ->where('products.is_active', true)
+                ->leftJoinSub(
+                    StockLevel::select('product_id')->selectRaw('COALESCE(SUM(quantity), 0) as total_qty')->groupBy('product_id'),
+                    'sl',
+                    'sl.product_id',
+                    '=',
+                    'products.id'
+                )
+                ->whereRaw('COALESCE(sl.total_qty, 0) <= products.reorder_level');
 
             $lowStockCount = (clone $lowStockBaseQuery)->count();
 

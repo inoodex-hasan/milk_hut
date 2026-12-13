@@ -31,8 +31,11 @@ const form = useForm({
     has_variants: Boolean(props.product.has_variants),
     is_serialized: Boolean(props.product.is_serialized),
     is_active: Boolean(props.product.is_active),
-    image: null,
-    remove_image: false,
+    existing_images: Array.isArray(props.product.images) && props.product.images.length
+        ? [...props.product.images]
+        : (props.product.image ? [props.product.image] : []),
+    images: [],
+    default_image: props.product.image || (Array.isArray(props.product.images) && props.product.images[0]) || '',
     description: props.product.description || '',
     variants: (props.product.variants || []).map(v => ({
         id: v.id,
@@ -47,24 +50,70 @@ const form = useForm({
     })),
 });
 
-const imagePreview = ref(props.product.image_url || null);
-const imageLoadFailed = ref(false);
+const newImagePreviews = ref([]);
+
+const toPublicUrl = (path) => {
+    if (!path) return '';
+    if (path.startsWith('http://') || path.startsWith('https://')) return path;
+    return '/storage/' + path.replace(/^\/+/, '');
+};
+
+const galleryItems = computed(() => {
+    const existing = (form.existing_images || []).map((path, idx) => ({
+        key: `existing-${idx}-${path}`,
+        url: toPublicUrl(path),
+        isNew: false,
+        existingIndex: idx,
+        defaultToken: path,
+    }));
+    const added = newImagePreviews.value.map((item, idx) => ({
+        key: `new-${idx}-${item.name}`,
+        url: item.url,
+        isNew: true,
+        newIndex: idx,
+        defaultToken: `new:${idx}`,
+    }));
+    return [...existing, ...added];
+});
 
 function handleImageChange(e) {
-    const file = e.target.files[0];
-    if (file) {
-        form.image = file;
-        form.remove_image = false;
-        imageLoadFailed.value = false;
-        imagePreview.value = URL.createObjectURL(file);
+    const files = Array.from(e.target.files || []);
+    for (const file of files) {
+        const newIdx = form.images.length;
+        form.images.push(file);
+        newImagePreviews.value.push({
+            url: URL.createObjectURL(file),
+            name: file.name,
+        });
+        if (!form.default_image) {
+            form.default_image = `new:${newIdx}`;
+        }
+    }
+    e.target.value = '';
+}
+
+function removeGalleryItem(item) {
+    if (item.isNew) {
+        form.images.splice(item.newIndex, 1);
+        newImagePreviews.value.splice(item.newIndex, 1);
+        if (form.default_image === item.defaultToken) {
+            form.default_image = form.existing_images[0] || (form.images.length ? 'new:0' : '');
+        } else if (form.default_image.startsWith('new:')) {
+            const cur = parseInt(form.default_image.slice(4), 10);
+            if (cur > item.newIndex) {
+                form.default_image = `new:${cur - 1}`;
+            }
+        }
+    } else {
+        form.existing_images.splice(item.existingIndex, 1);
+        if (form.default_image === item.defaultToken) {
+            form.default_image = form.existing_images[0] || (form.images.length ? 'new:0' : '');
+        }
     }
 }
 
-function removeImage() {
-    form.image = null;
-    form.remove_image = true;
-    imagePreview.value = null;
-    imageLoadFailed.value = false;
+function setDefaultImage(item) {
+    form.default_image = item.defaultToken;
 }
 
 // Quick Add State
@@ -399,42 +448,47 @@ function submit() {
                     </div>
 
                     <!-- Product Image Upload -->
-                    <div class="md:col-span-2 pt-1">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Product Photo / Thumbnail</label>
-                        <div class="flex items-center gap-4">
-                            <div class="w-16 h-16 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0 shadow-2xs">
-                                <img
-                                    v-if="imagePreview && !imageLoadFailed"
-                                    :src="imagePreview"
-                                    @error="imageLoadFailed = true"
-                                    alt="Preview"
-                                    class="w-full h-full object-cover"
-                                />
-                                <svg v-else class="w-6 h-6 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
-                            </div>
-                            <div class="flex-1">
-                                <div class="flex items-center gap-2">
-                                    <input
-                                        type="file"
-                                        accept="image/*"
-                                        @change="handleImageChange"
-                                        class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
-                                    />
-                                    <button
-                                        v-if="imagePreview"
-                                        type="button"
-                                        @click="removeImage"
-                                        class="px-2.5 py-1 text-xs text-rose-600 hover:text-rose-700 hover:bg-rose-50 rounded-lg transition-colors font-medium border border-rose-200"
-                                    >
-                                        Remove Photo
-                                    </button>
-                                </div>
-                                <p class="text-[11px] text-slate-400 mt-1">PNG, JPG, or WebP up to 3MB. Displayed on the POS terminal cards.</p>
-                                <p v-if="form.errors.image" class="text-[11px] text-rose-600 mt-0.5">{{ form.errors.image }}</p>
-                            </div>
+                    <div class="md:col-span-2 pt-1 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-xs font-semibold text-slate-700">Product Photos (Choose Default for POS)</label>
+                            <span class="text-[11px] text-slate-400">PNG, JPG, or WebP up to 3MB each</span>
                         </div>
+                        <div class="flex flex-wrap gap-3">
+                            <div
+                                v-for="item in galleryItems"
+                                :key="item.key"
+                                class="relative w-24 h-24 rounded-xl border overflow-hidden bg-slate-50 shrink-0 shadow-2xs"
+                                :class="form.default_image === item.defaultToken ? 'border-indigo-500 ring-2 ring-indigo-500/40' : 'border-slate-200'"
+                            >
+                                <img :src="item.url" alt="Product photo" class="w-full h-full object-cover" />
+                                <button
+                                    type="button"
+                                    @click="removeGalleryItem(item)"
+                                    class="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-rose-600 text-white text-xs font-bold leading-none flex items-center justify-center shadow hover:bg-rose-700 cursor-pointer"
+                                    title="Remove photo"
+                                >&times;</button>
+                                <button
+                                    type="button"
+                                    @click="setDefaultImage(item)"
+                                    class="absolute bottom-1 left-1 right-1 py-0.5 px-1.5 rounded-md text-[10px] font-bold text-center transition"
+                                    :class="form.default_image === item.defaultToken ? 'bg-indigo-600 text-white' : 'bg-white/90 text-slate-700 hover:bg-indigo-50'"
+                                >
+                                    {{ form.default_image === item.defaultToken ? 'Default (POS)' : 'Set Default' }}
+                                </button>
+                            </div>
+                            <label class="w-24 h-24 rounded-xl border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 bg-slate-50 flex flex-col items-center justify-center cursor-pointer transition shrink-0 text-slate-400 hover:text-indigo-600">
+                                <span class="text-2xl font-light leading-none">+</span>
+                                <span class="text-[10px] font-semibold mt-1">Add Photo</span>
+                                <input
+                                    type="file"
+                                    accept="image/*"
+                                    multiple
+                                    @change="handleImageChange"
+                                    class="hidden"
+                                />
+                            </label>
+                        </div>
+                        <p v-if="form.errors.images || form.errors['images.0']" class="text-[11px] text-rose-600 mt-0.5">{{ form.errors.images || form.errors['images.0'] }}</p>
                     </div>
 
                     <!-- SKU -->

@@ -332,4 +332,57 @@ class ProductInertiaTest extends TestCase
         $this->delete(route('products.brands.destroy', $brand))->assertSessionHas('success');
         $this->assertSoftDeleted('brands', ['id' => $brand->id]);
     }
+
+    public function test_can_upload_multiple_product_photos_and_set_default_for_pos(): void
+    {
+        \Illuminate\Support\Facades\Storage::fake('public');
+
+        $file1 = \Illuminate\Http\UploadedFile::fake()->image('milk-front.jpg', 100, 100);
+        $file2 = \Illuminate\Http\UploadedFile::fake()->image('milk-back.jpg', 100, 100);
+
+        $response = $this->post(route('products.store'), [
+            'name' => 'Multi Photo Milk',
+            'sku' => 'MPM-001',
+            'cost_price' => 50,
+            'selling_price' => 80,
+            'unit' => 'Ltr',
+            'reorder_level' => 5,
+            'reorder_quantity' => 10,
+            'images' => [$file1, $file2],
+            'default_image_index' => 1,
+        ]);
+
+        $response->assertRedirect(route('products.index'));
+
+        $product = Product::where('team_id', $this->team->id)->where('sku', 'MPM-001')->firstOrFail();
+        $this->assertCount(2, $product->images);
+        $this->assertEquals($product->images[1], $product->image);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($product->images[0]);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($product->images[1]);
+
+        $kept = $product->images[0];
+        $removed = $product->images[1];
+        $file3 = \Illuminate\Http\UploadedFile::fake()->image('milk-side.jpg', 100, 100);
+
+        $updateResponse = $this->put(route('products.update', $product), [
+            'name' => 'Multi Photo Milk Updated',
+            'sku' => 'MPM-001',
+            'cost_price' => 50,
+            'selling_price' => 80,
+            'unit' => 'Ltr',
+            'reorder_level' => 5,
+            'reorder_quantity' => 10,
+            'existing_images' => [$kept],
+            'images' => [$file3],
+            'default_image' => 'new:0',
+        ]);
+
+        $updateResponse->assertRedirect(route('products.index'));
+        $product->refresh();
+        $this->assertCount(2, $product->images);
+        $this->assertEquals($kept, $product->images[0]);
+        $this->assertEquals($product->images[1], $product->image);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertMissing($removed);
+        \Illuminate\Support\Facades\Storage::disk('public')->assertExists($product->images[1]);
+    }
 }

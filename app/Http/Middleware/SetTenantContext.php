@@ -32,6 +32,17 @@ class SetTenantContext
             if ($user->current_team_id && function_exists('setPermissionsTeamId')) {
                 setPermissionsTeamId($user->current_team_id);
             }
+
+            // Enforce read-only access for 'viewer' role on mutating requests
+            if (
+                in_array($request->method(), ['POST', 'PUT', 'PATCH', 'DELETE'], true)
+                && !$request->routeIs('logout', 'current-team.update')
+                && method_exists($user, 'hasRole')
+                && $user->hasRole('viewer')
+                && !$user->hasAnyRole(['owner', 'admin', 'staff'])
+            ) {
+                abort(403, 'Viewer accounts have read-only access.');
+            }
         }
 
         return $next($request);

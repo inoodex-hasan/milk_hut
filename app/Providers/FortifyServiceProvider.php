@@ -57,6 +57,20 @@ class FortifyServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // This app renders auth screens with Blade views (layouts.landing /
+        // x-guest-layout), not Jetstream's Inertia Auth/* pages. Jetstream's
+        // bootInertia() (stack=inertia) registers Inertia view callbacks for
+        // these screens; re-register the Blade views afterwards so they win.
+        // `booted` callbacks run after every provider has booted.
+        $this->app->booted(function () {
+            Fortify::loginView('auth.login');
+            Fortify::twoFactorChallengeView('auth.two-factor-challenge');
+            Fortify::confirmPasswordView('auth.confirm-password');
+            Fortify::requestPasswordResetLinkView('auth.forgot-password');
+            Fortify::resetPasswordView('auth.reset-password');
+            Fortify::verifyEmailView('auth.verify-email');
+        });
+
         Fortify::createUsersUsing(CreateNewUser::class);
         Fortify::updateUserProfileInformationUsing(UpdateUserProfileInformation::class);
         Fortify::updateUserPasswordsUsing(UpdateUserPassword::class);

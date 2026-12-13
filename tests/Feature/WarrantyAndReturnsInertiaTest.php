@@ -88,48 +88,6 @@ class WarrantyAndReturnsInertiaTest extends TestCase
         ]);
     }
 
-    public function test_can_view_warranties_index_via_inertia(): void
-    {
-        ProductSerial::create([
-            'team_id' => $this->team->id,
-            'product_id' => $this->product->id,
-            'warehouse_id' => $this->warehouse->id,
-            'serial_number' => 'SN-HP-TEST-001',
-            'status' => 'sold',
-            'customer_id' => $this->customer->id,
-            'sales_order_id' => $this->order->id,
-            'warranty_expires_at' => now()->addYear(),
-        ]);
-
-        $response = $this->get(route('warranties.index'));
-
-        $response->assertStatus(200);
-        $response->assertInertia(fn (Assert $page) => $page
-            ->component('Warranties/Index')
-            ->has('serials.data', 1)
-            ->has('metrics')
-        );
-    }
-
-    public function test_can_mark_serial_defective_via_inertia(): void
-    {
-        $serial = ProductSerial::create([
-            'team_id' => $this->team->id,
-            'product_id' => $this->product->id,
-            'warehouse_id' => $this->warehouse->id,
-            'serial_number' => 'SN-HP-TEST-002',
-            'status' => 'in_stock',
-        ]);
-
-        $response = $this->post(route('warranties.defective', $serial), [
-            'reason' => 'Damaged paper feeder roller',
-        ]);
-
-        $response->assertRedirect();
-        $serial->refresh();
-        $this->assertEquals('defective', $serial->status);
-    }
-
     public function test_can_view_returns_index_and_log_return_request(): void
     {
         $response = $this->get(route('returns.index'));

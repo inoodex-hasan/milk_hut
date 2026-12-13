@@ -36,7 +36,7 @@ const STATUS_LABELS = {
                     <h1 class="text-base font-extrabold text-slate-900">COD Register</h1>
                     <p class="text-xs text-slate-500 mt-0.5">Cash-on-delivery expected vs collected vs verified — per rider and per outlet.</p>
                 </div>
-                <Link :href="route('remote-sales.index')" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Back to Remote Sales</Link>
+                <Link :href="route('remote-sales.index')" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded-xl hover:bg-slate-50 shadow-sm">&larr; Back to Remote Sales</Link>
             </div>
 
             <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">

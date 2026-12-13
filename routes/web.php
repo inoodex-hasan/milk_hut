@@ -17,12 +17,10 @@ use App\Http\Controllers\PosController;
 use App\Http\Controllers\ProductCategoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ProductReturnController;
-use App\Http\Controllers\ProjectController;
 use App\Http\Controllers\PurchaseOrderController;
 use App\Http\Controllers\QuotationController;
 use App\Http\Controllers\SalesOrderController;
 use App\Http\Controllers\StockTransferController;
-use App\Http\Controllers\ServiceTicketController;
 use App\Http\Controllers\TeamMemberController;
 use App\Http\Controllers\TenantSettingsController;
 use App\Http\Controllers\VendorController;
@@ -31,7 +29,6 @@ use App\Http\Controllers\RemoteSaleController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\UserProfileController;
 use App\Http\Controllers\WarehouseController;
-use App\Http\Controllers\WarrantyController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use Illuminate\Support\Facades\Route;
 
@@ -203,42 +200,6 @@ Route::middleware([
     Route::post('/returns/{return}/reject', [ProductReturnController::class, 'reject'])->name('returns.reject');
     Route::post('/returns/{return}/complete', [ProductReturnController::class, 'complete'])->name('returns.complete');
 
-    // Serials & Warranty Center
-    Route::get('/warranties', [WarrantyController::class, 'index'])->name('warranties.index');
-    Route::post('/warranties/{serial}/defective', [WarrantyController::class, 'markDefective'])->name('warranties.defective');
-    Route::post('/warranties/{serial}/claim', [WarrantyController::class, 'claimWarranty'])->name('warranties.claim');
-    Route::get('/warranties/available-replacements/{product}', [WarrantyController::class, 'availableReplacements'])->name('warranties.available-replacements');
-    Route::post('/serials/check-uniqueness', [WarrantyController::class, 'checkUniqueness'])->name('serials.check-uniqueness');
-
-    // Workshop & Repair Service Management
-    Route::get('/services', [ServiceTicketController::class, 'index'])->name('services.index');
-    Route::get('/services/create', [ServiceTicketController::class, 'create'])->name('services.create');
-    Route::post('/services', [ServiceTicketController::class, 'store'])->name('services.store');
-    Route::get('/services/{ticket}', [ServiceTicketController::class, 'show'])->name('services.show');
-    Route::get('/services/{ticket}/edit', [ServiceTicketController::class, 'edit'])->name('services.edit');
-    Route::put('/services/{ticket}', [ServiceTicketController::class, 'update'])->name('services.update');
-    Route::post('/services/{ticket}/parts', [ServiceTicketController::class, 'addPart'])->name('services.parts.add');
-    Route::delete('/services/{ticket}/parts/{item}', [ServiceTicketController::class, 'removePart'])->name('services.parts.remove');
-    Route::post('/services/{ticket}/transition', [ServiceTicketController::class, 'transitionStatus'])->name('services.transition');
-    Route::post('/services/{ticket}/pay', [ServiceTicketController::class, 'recordPayment'])->name('services.pay');
-    Route::delete('/services/{ticket}', [ServiceTicketController::class, 'destroy'])->name('services.destroy');
-
-    // Project Costing & Client Billing
-    Route::get('/projects', [ProjectController::class, 'index'])->name('projects.index');
-    Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
-    Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
-    Route::get('/projects/{project}', [ProjectController::class, 'show'])->name('projects.show');
-    Route::get('/projects/{project}/edit', [ProjectController::class, 'edit'])->name('projects.edit');
-    Route::put('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
-    Route::post('/projects/{project}/items', [ProjectController::class, 'addItem'])->name('projects.items.add');
-    Route::delete('/projects/{project}/items/{item}', [ProjectController::class, 'removeItem'])->name('projects.items.remove');
-    Route::post('/projects/{project}/costs', [ProjectController::class, 'addCost'])->name('projects.costs.add');
-    Route::delete('/projects/{project}/costs/{cost}', [ProjectController::class, 'removeCost'])->name('projects.costs.remove');
-    Route::post('/projects/{project}/bills', [ProjectController::class, 'createBill'])->name('projects.bills.create');
-    Route::post('/projects/{project}/pay', [ProjectController::class, 'recordPayment'])->name('projects.pay');
-    Route::post('/projects/{project}/transition', [ProjectController::class, 'transitionStatus'])->name('projects.transition');
-    Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
-
     // Staff & HR Management
     Route::get('/employees', [EmployeeController::class, 'index'])->name('employees.index');
     Route::post('/employees', [EmployeeController::class, 'store'])->name('employees.store');
@@ -267,14 +228,6 @@ Route::middleware([
     Route::get('/settings/company/preview-invoice-bg', [TenantSettingsController::class, 'previewInvoiceBg'])->name('settings.company.preview-invoice-bg');
     Route::get('/settings/company/preview-report-bg', [TenantSettingsController::class, 'previewReportBg'])->name('settings.company.preview-report-bg');
 
-    // Order Custom Charges & Landed Costs
-    Route::get('/settings/order-charges', [\App\Http\Controllers\OrderChargeFieldController::class, 'index'])->name('settings.order-charges.index');
-    Route::post('/settings/order-charges', [\App\Http\Controllers\OrderChargeFieldController::class, 'store'])->name('settings.order-charges.store');
-    Route::put('/settings/order-charges/{chargeField}', [\App\Http\Controllers\OrderChargeFieldController::class, 'update'])->name('settings.order-charges.update');
-    Route::delete('/settings/order-charges/{chargeField}', [\App\Http\Controllers\OrderChargeFieldController::class, 'destroy'])->name('settings.order-charges.destroy');
-    Route::post('/settings/order-charges/{chargeField}/toggle-active', [\App\Http\Controllers\OrderChargeFieldController::class, 'toggleActive'])->name('settings.order-charges.toggle-active');
-    Route::get('/api/order-charges/active', [\App\Http\Controllers\OrderChargeFieldController::class, 'apiActive'])->name('api.order-charges.active');
-
     // Tenant Team & Roles Management (Inertia SPA)
     Route::get('/settings/team', [TeamMemberController::class, 'index'])->name('settings.team');
     Route::post('/settings/team/members', [TeamMemberController::class, 'addMember'])->name('settings.team.members.add');
@@ -296,9 +249,6 @@ Route::middleware([
     Route::get('/quotations/{quotation}/pdf', [PdfDocumentController::class, 'quotation'])->name('quotations.pdf');
     Route::get('/challans/{challan}/pdf', [PdfDocumentController::class, 'deliveryChallan'])->name('challans.pdf');
     Route::get('/returns/{return}/credit-note', [PdfDocumentController::class, 'creditNote'])->name('returns.credit-note');
-    Route::get('/services/{ticket}/token', [PdfDocumentController::class, 'serviceToken'])->name('services.token');
-    Route::get('/services/{ticket}/invoice', [PdfDocumentController::class, 'serviceInvoice'])->name('services.invoice');
-    Route::get('/projects/{project}/pdf', [PdfDocumentController::class, 'projectBill'])->name('projects.pdf');
     Route::get('/payroll/{payroll}/pdf', [PdfDocumentController::class, 'salarySlip'])->name('payroll.pdf');
 
     // Dynamic Bank & MFS Financial Accounts

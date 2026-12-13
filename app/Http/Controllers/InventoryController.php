@@ -237,8 +237,11 @@ class InventoryController extends Controller
             );
 
             return redirect()->back()->with('success', "Stock for '{$product->name}' at '{$warehouse->name}' adjusted to {$validated['new_quantity']} units.");
-        } catch (\Throwable $e) {
+        } catch (\App\Exceptions\InsufficientStockException | \App\Exceptions\InvalidStockOperationException | \InvalidArgumentException $e) {
             return redirect()->back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Inventory adjustment failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to adjust stock. Please try again.');
         }
     }
 
@@ -268,8 +271,11 @@ class InventoryController extends Controller
             );
 
             return redirect()->back()->with('success', "Transferred {$validated['quantity']} units of '{$product->name}' from '{$fromWh->name}' to '{$toWh->name}'.");
-        } catch (\Throwable $e) {
+        } catch (\App\Exceptions\InsufficientStockException | \App\Exceptions\InvalidStockOperationException | \InvalidArgumentException $e) {
             return redirect()->back()->with('error', $e->getMessage());
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Inventory transfer failed: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Failed to transfer stock. Please try again.');
         }
     }
 }

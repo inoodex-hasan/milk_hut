@@ -24,6 +24,7 @@ return new class extends Migration
             $table->unique(['team_id', 'warehouse_id', 'product_id', 'product_variant_id'], 'stock_levels_unique_idx');
             $table->index(['team_id', 'product_id']);
             $table->index(['team_id', 'warehouse_id']);
+            $table->index(['product_id', 'quantity']);
         });
     }
 

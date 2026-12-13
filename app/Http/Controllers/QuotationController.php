@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Customer;
-use App\Models\OrderChargeField;
 use App\Models\Product;
 use App\Models\Quotation;
 use App\Models\QuotationItem;
@@ -96,12 +95,7 @@ class QuotationController extends Controller
         $nextNum = $last ? str_pad((int) substr($last->quotation_number, -4) + 1, 4, '0', STR_PAD_LEFT) : '0001';
         $quotationNumber = $prefix . $nextNum;
 
-        $chargeFields = OrderChargeField::where('team_id', $teamId)
-            ->where('is_active', true)
-            ->whereIn('applies_to', ['sales', 'both'])
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+        $chargeFields = [];
 
         return Inertia::render('Quotations/Create', [
             'page_title' => 'Create Formal Quotation',
@@ -261,12 +255,7 @@ class QuotationController extends Controller
             });
         $warehouses = Warehouse::where('team_id', $teamId)->where('is_active', true)->orderBy('name')->get();
 
-        $chargeFields = OrderChargeField::where('team_id', $teamId)
-            ->where('is_active', true)
-            ->whereIn('applies_to', ['sales', 'both'])
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+        $chargeFields = [];
 
         return Inertia::render('Quotations/Edit', [
             'page_title' => 'Edit Quotation ' . $quotation->quotation_number,

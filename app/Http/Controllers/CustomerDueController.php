@@ -452,7 +452,8 @@ class CustomerDueController extends Controller
                 ]);
             }
         } catch (\Throwable $e) {
-            Log::warning("Could not record journal entry for customer opening balance: " . $e->getMessage());
+            Log::error("Could not record journal entry for customer opening balance: " . $e->getMessage());
+            throw $e;
         }
     }
 }

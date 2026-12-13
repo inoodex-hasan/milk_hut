@@ -49,9 +49,21 @@ class ProductController extends Controller
             ->when($request->filled('brand_id'), fn ($q) => $q->where('brand_id', $brandId));
 
         if ($stockFilter === 'low_stock') {
-            $query->whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM stock_levels WHERE stock_levels.product_id = products.id) <= products.reorder_level');
+            $query->leftJoinSub(
+                StockLevel::select('product_id')->selectRaw('COALESCE(SUM(quantity), 0) as total_qty')->groupBy('product_id'),
+                'sl',
+                'sl.product_id',
+                '=',
+                'products.id'
+            )->whereRaw('COALESCE(sl.total_qty, 0) <= products.reorder_level');
         } elseif ($stockFilter === 'out_of_stock') {
-            $query->whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM stock_levels WHERE stock_levels.product_id = products.id) <= 0');
+            $query->leftJoinSub(
+                StockLevel::select('product_id')->selectRaw('COALESCE(SUM(quantity), 0) as total_qty')->groupBy('product_id'),
+                'sl',
+                'sl.product_id',
+                '=',
+                'products.id'
+            )->whereRaw('COALESCE(sl.total_qty, 0) <= 0');
         }
 
         $products = $query->latest('id')->paginate(15)->withQueryString();
@@ -59,8 +71,15 @@ class ProductController extends Controller
         $metrics = [
             'total_products' => Product::where('team_id', $teamId)->count(),
             'total_units' => (float) StockLevel::where('team_id', $teamId)->sum('quantity'),
-            'low_stock_count' => Product::where('team_id', $teamId)
-                ->whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM stock_levels WHERE stock_levels.product_id = products.id) <= products.reorder_level')
+            'low_stock_count' => Product::where('products.team_id', $teamId)
+                ->leftJoinSub(
+                    StockLevel::select('product_id')->selectRaw('COALESCE(SUM(quantity), 0) as total_qty')->groupBy('product_id'),
+                    'sl',
+                    'sl.product_id',
+                    '=',
+                    'products.id'
+                )
+                ->whereRaw('COALESCE(sl.total_qty, 0) <= products.reorder_level')
                 ->count(),
             'total_valuation' => (float) (StockLevel::where('stock_levels.team_id', $teamId)
                 ->join('products', 'products.id', '=', 'stock_levels.product_id')
@@ -134,6 +153,9 @@ class ProductController extends Controller
             'is_serialized' => 'boolean',
             'is_active' => 'boolean',
             'image' => 'nullable|image|max:3072',
+            'images' => 'nullable|array',
+            'images.*' => 'image|max:3072',
+            'default_image_index' => 'nullable|integer|min:0',
             'description' => 'nullable|string|max:1000',
             'initial_warehouse_id' => ['nullable', Rule::exists('warehouses', 'id')->where('team_id', $teamId)],
             'initial_stock_quantity' => 'nullable|numeric|min:0',
@@ -209,9 +231,21 @@ class ProductController extends Controller
 
         unset($validated['initial_warehouse_id'], $validated['initial_stock_quantity'], $validated['initial_serials'], $validated['variants']);
 
-        if ($request->hasFile('image')) {
-            $validated['image'] = app(\App\Services\ImageService::class)->storeAsWebp($request->file('image'), "products/{$teamId}");
+        if ($request->hasFile('images')) {
+            $imageService = app(\App\Services\ImageService::class);
+            $storedPaths = [];
+            foreach ($request->file('images') as $file) {
+                $storedPaths[] = $imageService->storeAsWebp($file, "products/{$teamId}");
+            }
+            $defaultIdx = (int) $request->input('default_image_index', 0);
+            $validated['images'] = $storedPaths;
+            $validated['image'] = $storedPaths[$defaultIdx] ?? ($storedPaths[0] ?? null);
+        } elseif ($request->hasFile('image')) {
+            $path = app(\App\Services\ImageService::class)->storeAsWebp($request->file('image'), "products/{$teamId}");
+            $validated['image'] = $path;
+            $validated['images'] = [$path];
         }
+        unset($validated['default_image_index']);
 
         $product = DB::transaction(function () use ($validated, $hasVariants, $variants, $initialWarehouseId, $initialStockQty, $initialSerials, $stockService, $serialService, $teamId) {
             $product = Product::create($validated);
@@ -333,6 +367,11 @@ class ProductController extends Controller
             'is_active' => 'boolean',
             'image' => 'nullable|image|max:3072',
             'remove_image' => 'nullable|boolean',
+            'images' => 'nullable|array',
+            'images.*' => 'image|max:3072',
+            'existing_images' => 'nullable|array',
+            'existing_images.*' => 'string',
+            'default_image' => 'nullable|string',
             'description' => 'nullable|string|max:1000',
             'variants' => 'nullable|array',
             'variants.*.id' => 'nullable|integer',
@@ -374,21 +413,54 @@ class ProductController extends Controller
         $validated['is_serialized'] = $validated['is_serialized'] ?? false;
         $validated['is_active'] = $validated['is_active'] ?? true;
 
-        if ($request->boolean('remove_image')) {
+        if ($request->has('existing_images') || $request->hasFile('images') || $request->has('default_image')) {
+            $kept = array_values(array_filter((array) $request->input('existing_images', [])));
+            $oldAll = is_array($product->images) ? $product->images : ($product->image ? [$product->image] : []);
+            foreach ($oldAll as $oldPath) {
+                if (!in_array($oldPath, $kept, true)) {
+                    \Illuminate\Support\Facades\Storage::disk('public')->delete($oldPath);
+                }
+            }
+
+            $newPaths = [];
+            if ($request->hasFile('images')) {
+                $imageService = app(\App\Services\ImageService::class);
+                foreach ($request->file('images') as $file) {
+                    $newPaths[] = $imageService->storeAsWebp($file, "products/{$teamId}");
+                }
+            }
+
+            $allImages = array_values(array_merge($kept, $newPaths));
+            $default = (string) $request->input('default_image', '');
+            if (str_starts_with($default, 'new:')) {
+                $idx = (int) substr($default, 4);
+                $resolvedDefault = $newPaths[$idx] ?? ($allImages[0] ?? null);
+            } elseif ($default !== '' && in_array($default, $allImages, true)) {
+                $resolvedDefault = $default;
+            } else {
+                $resolvedDefault = $allImages[0] ?? null;
+            }
+
+            $validated['images'] = $allImages;
+            $validated['image'] = $resolvedDefault;
+        } elseif ($request->boolean('remove_image')) {
             if ($product->image) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($product->image);
             }
             $validated['image'] = null;
+            $validated['images'] = [];
         } elseif ($request->hasFile('image')) {
             if ($product->image) {
                 \Illuminate\Support\Facades\Storage::disk('public')->delete($product->image);
             }
-            $validated['image'] = app(\App\Services\ImageService::class)->storeAsWebp($request->file('image'), "products/{$teamId}");
+            $path = app(\App\Services\ImageService::class)->storeAsWebp($request->file('image'), "products/{$teamId}");
+            $validated['image'] = $path;
+            $validated['images'] = [$path];
         } else {
             unset($validated['image']);
         }
 
-        unset($validated['remove_image'], $validated['variants']);
+        unset($validated['remove_image'], $validated['variants'], $validated['existing_images'], $validated['default_image']);
 
         DB::transaction(function () use ($product, $validated, $hasVariants, $variants, $teamId) {
             $product->update($validated);

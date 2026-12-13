@@ -115,13 +115,13 @@ function submit() {
 <template>
     <Head title="New Remote Sale" />
     <AppLayout>
-        <div class="max-w-5xl mx-auto space-y-5">
+        <div class="space-y-5">
             <div class="flex items-center justify-between">
                 <div>
                     <h1 class="text-base font-extrabold text-slate-900">New Remote Sale</h1>
                     <p class="text-xs text-slate-500 mt-0.5">Phone / WhatsApp / Messenger order — stock will be reserved only when the outlet accepts.</p>
                 </div>
-                <Link :href="route('remote-sales.index')" class="px-3 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl">Back to Remote Sales</Link>
+                <Link :href="route('remote-sales.index')" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 text-xs font-bold rounded-xl hover:bg-slate-50 shadow-sm">&larr; Back to Remote Sales</Link>
             </div>
 
             <form @submit.prevent="submit" class="space-y-5">
@@ -150,6 +150,12 @@ function submit() {
                                 <option value="new">New Customer</option>
                             </select>
                         </div>
+                    </div>
+
+                    <div v-if="form.order_source === 'other'">
+                        <label class="block text-xs font-semibold text-slate-700 mb-1">Other Source Note</label>
+                        <input type="text" v-model="form.notes" placeholder="Specify the order source or channel details..." class="w-full px-3 py-2 bg-slate-50/70 border border-slate-200 rounded-xl text-xs focus:bg-white focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500" />
+                        <p v-if="form.errors.notes" class="text-[11px] text-rose-600 mt-1">{{ form.errors.notes }}</p>
                     </div>
 
                     <div v-if="form.customer_mode === 'existing'" class="grid grid-cols-1 md:grid-cols-2 gap-4">

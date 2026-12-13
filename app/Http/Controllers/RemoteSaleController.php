@@ -172,6 +172,7 @@ class RemoteSaleController extends Controller
     {
         $teamId = $this->resolveTeamId();
         $outletId = $this->strictOutletId($teamId);
+        $isOwner = $this->isCentralAdmin();
 
         $query = SalesOrder::where('team_id', $teamId)
             ->where('sales_channel', 'remote')
@@ -180,7 +181,7 @@ class RemoteSaleController extends Controller
             ->when($request->filled('fulfillment_status'), function ($q) use ($request) {
                 $q->whereHas('remoteDelivery', fn ($d) => $d->where('fulfillment_status', $request->input('fulfillment_status')));
             })
-            ->when(!$outletId, fn ($q) => $q->whereRaw('1 = 0'));
+            ->when(!$outletId && !$isOwner, fn ($q) => $q->whereRaw('1 = 0'));
 
         $orders = $query->latest('id')->paginate(15)->withQueryString();
         $orders->through(function ($o) {
@@ -194,7 +195,7 @@ class RemoteSaleController extends Controller
         return Inertia::render('OutletOrders/Index', [
             'orders' => $orders,
             'myOutlet' => $outletId ? Warehouse::where('team_id', $teamId)->find($outletId) : null,
-            'hasOutletAssignment' => $outletId !== null,
+            'hasOutletAssignment' => $outletId !== null || $isOwner,
             'filters' => ['fulfillment_status' => $request->input('fulfillment_status')],
         ]);
     }
@@ -367,7 +368,7 @@ class RemoteSaleController extends Controller
             return redirect()->back()->withInput()->withErrors(['items' => $e->getMessage()]);
         } catch (\Throwable $e) {
             Log::error('Remote sale creation failed: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
-            return redirect()->back()->withInput()->withErrors(['general' => 'Failed to create remote sale: ' . $e->getMessage()]);
+            return redirect()->back()->withInput()->withErrors(['general' => 'Failed to create remote sale. Please try again.']);
         }
     }
 
@@ -407,26 +408,20 @@ class RemoteSaleController extends Controller
     public function accept(Request $request, SalesOrder $order, RemoteSaleService $service)
     {
         $this->guardManager($order);
-        try {
-            $service->accept($order, Auth::user());
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Order {$order->order_number} accepted. Stock reserved at outlet.");
+        return $this->runRemoteAction(
+            fn () => $service->accept($order, Auth::user()),
+            "Order {$order->order_number} accepted. Stock reserved at outlet."
+        );
     }
 
     public function reject(Request $request, SalesOrder $order, RemoteSaleService $service)
     {
         $this->guardManager($order);
         $validated = $request->validate(['reject_reason' => 'required|string|max:500']);
-        try {
-            $service->reject($order, Auth::user(), $validated['reject_reason']);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Order {$order->order_number} rejected and returned to Central Admin.");
+        return $this->runRemoteAction(
+            fn () => $service->reject($order, Auth::user(), $validated['reject_reason']),
+            "Order {$order->order_number} rejected and returned to Central Admin."
+        );
     }
 
     public function reassign(Request $request, SalesOrder $order, RemoteSaleService $service)
@@ -437,13 +432,10 @@ class RemoteSaleController extends Controller
             'warehouse_id' => ['required', Rule::exists('warehouses', 'id')->where('team_id', $teamId)->where('accepts_remote_sales', true)],
             'reason' => 'nullable|string|max:255',
         ]);
-        try {
-            $service->reassign($order, (int) $validated['warehouse_id'], $validated['reason'] ?? null);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Order {$order->order_number} reassigned and sent to the outlet.");
+        return $this->runRemoteAction(
+            fn () => $service->reassign($order, (int) $validated['warehouse_id'], $validated['reason'] ?? null),
+            "Order {$order->order_number} reassigned and sent to the outlet."
+        );
     }
 
     public function assignRider(Request $request, SalesOrder $order, RemoteSaleService $service)
@@ -455,25 +447,19 @@ class RemoteSaleController extends Controller
             'vehicle_no' => 'nullable|string|max:50',
             'vehicle_type' => 'nullable|string|max:100',
         ]);
-        try {
-            $service->assignRider($order, Auth::user(), (int) $validated['employee_id'], $validated['vehicle_no'] ?? null, $validated['vehicle_type'] ?? null);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Delivery staff assigned for order {$order->order_number}.");
+        return $this->runRemoteAction(
+            fn () => $service->assignRider($order, Auth::user(), (int) $validated['employee_id'], $validated['vehicle_no'] ?? null, $validated['vehicle_type'] ?? null),
+            "Delivery staff assigned for order {$order->order_number}."
+        );
     }
 
     public function handover(Request $request, SalesOrder $order, RemoteSaleService $service)
     {
         $this->guardManager($order);
-        try {
-            $service->handoverToRider($order, Auth::user());
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Goods handed over to delivery staff for order {$order->order_number}.");
+        return $this->runRemoteAction(
+            fn () => $service->handoverToRider($order, Auth::user()),
+            "Goods handed over to delivery staff for order {$order->order_number}."
+        );
     }
 
     public function delivered(Request $request, SalesOrder $order, RemoteSaleService $service)
@@ -483,38 +469,29 @@ class RemoteSaleController extends Controller
             'collected_amount' => 'required|numeric|min:0',
             'delivery_note' => 'nullable|string|max:500',
         ]);
-        try {
-            $service->markDelivered($order, Auth::user(), (float) $validated['collected_amount'], $validated['delivery_note'] ?? null);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Order {$order->order_number} marked delivered.");
+        return $this->runRemoteAction(
+            fn () => $service->markDelivered($order, Auth::user(), (float) $validated['collected_amount'], $validated['delivery_note'] ?? null),
+            "Order {$order->order_number} marked delivered."
+        );
     }
 
     public function failDelivery(Request $request, SalesOrder $order, RemoteSaleService $service)
     {
         $this->guardManager($order);
         $validated = $request->validate(['failed_reason' => 'required|string|max:500']);
-        try {
-            $service->markFailed($order, Auth::user(), $validated['failed_reason']);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Order {$order->order_number} marked as failed delivery.");
+        return $this->runRemoteAction(
+            fn () => $service->markFailed($order, Auth::user(), $validated['failed_reason']),
+            "Order {$order->order_number} marked as failed delivery."
+        );
     }
 
     public function restockFailed(Request $request, SalesOrder $order, RemoteSaleService $service)
     {
         $this->guardManager($order);
-        try {
-            $service->restockFailedDelivery($order, Auth::user());
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Returned goods restocked to outlet for order {$order->order_number}. Sale cancelled.");
+        return $this->runRemoteAction(
+            fn () => $service->restockFailedDelivery($order, Auth::user()),
+            "Returned goods restocked to outlet for order {$order->order_number}. Sale cancelled."
+        );
     }
 
     public function codRegister(Request $request)
@@ -658,25 +635,32 @@ class RemoteSaleController extends Controller
             'financial_account_id' => ['required', Rule::exists('financial_accounts', 'id')->where('team_id', $teamId)],
             'discrepancy_note' => 'nullable|string|max:500',
         ]);
-        try {
-            $service->verifyCash($order, Auth::user(), (float) $validated['verified_amount'], (int) $validated['financial_account_id'], $validated['discrepancy_note'] ?? null);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Cash verified and deposited for order {$order->order_number}.");
+        return $this->runRemoteAction(
+            fn () => $service->verifyCash($order, Auth::user(), (float) $validated['verified_amount'], (int) $validated['financial_account_id'], $validated['discrepancy_note'] ?? null),
+            "Cash verified and deposited for order {$order->order_number}."
+        );
     }
 
     public function cancel(Request $request, SalesOrder $order, RemoteSaleService $service)
     {
         $this->guardManager($order);
-        try {
-            $service->cancelRemoteSale($order);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
+        return $this->runRemoteAction(
+            fn () => $service->cancelRemoteSale($order),
+            "Remote sale {$order->order_number} cancelled."
+        );
+    }
 
-        return back()->with('success', "Remote sale {$order->order_number} cancelled.");
+    protected function runRemoteAction(callable $fn, string $successMessage)
+    {
+        try {
+            $fn();
+            return back()->with('success', $successMessage);
+        } catch (InsufficientStockException | InvalidStockOperationException | \InvalidArgumentException | \DomainException $e) {
+            return back()->withErrors(['general' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            Log::error('Remote sale action failed: ' . $e->getMessage(), ['trace' => $e->getTraceAsString()]);
+            return back()->withErrors(['general' => 'Operation failed. Please try again.']);
+        }
     }
 
     protected function guardManager(SalesOrder $order): void

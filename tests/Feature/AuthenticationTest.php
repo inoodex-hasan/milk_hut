@@ -15,6 +15,9 @@ class AuthenticationTest extends TestCase
         $response = $this->get('/login');
 
         $response->assertStatus(200);
+        // Must be the Blade auth view, not an Inertia Auth/Login page
+        // (no Pages/Auth/Login.vue exists in this app).
+        $response->assertViewIs('auth.login');
     }
 
     public function test_users_can_authenticate_using_the_login_screen(): void

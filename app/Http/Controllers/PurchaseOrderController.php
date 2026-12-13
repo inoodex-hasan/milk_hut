@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\FinancialAccount;
-use App\Models\OrderChargeField;
 use App\Models\Product;
 use App\Models\PurchaseOrder;
 use App\Models\Supplier;
@@ -79,12 +78,7 @@ class PurchaseOrderController extends Controller
 
         $financialAccounts = app(FinancialAccountService::class)->getActiveAccountsForTeam($teamId);
 
-        $chargeFields = OrderChargeField::where('team_id', $teamId)
-            ->where('is_active', true)
-            ->whereIn('applies_to', ['purchases', 'both'])
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+        $chargeFields = [];
 
         return Inertia::render('Purchases/Create', [
             'suppliers' => $suppliers,
@@ -236,12 +230,7 @@ class PurchaseOrderController extends Controller
         $suppliers = Supplier::where('team_id', $teamId)->where('is_active', true)->orderBy('name')->get();
         $warehouses = Warehouse::where('team_id', $teamId)->where('is_active', true)->orderBy('name')->get();
         $products = Product::where('team_id', $teamId)->where('is_active', true)->orderBy('name')->get();
-        $chargeFields = OrderChargeField::where('team_id', $teamId)
-            ->where('is_active', true)
-            ->whereIn('applies_to', ['purchases', 'both'])
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+        $chargeFields = [];
 
         return Inertia::render('Purchases/Edit', [
             'order' => $order,

@@ -33,7 +33,8 @@ const form = useForm({
     has_variants: false,
     is_serialized: false,
     is_active: true,
-    image: null,
+    images: [],
+    default_image_index: 0,
     description: '',
     initial_warehouse_id: props.defaultWarehouseId || '',
     initial_stock_quantity: 0,
@@ -59,14 +60,32 @@ function openVariantSerialModal(variant) {
     isVariantSerialModalOpen.value = true;
 }
 
-const imagePreview = ref(null);
+const imagePreviews = ref([]);
 
 function handleImageChange(e) {
-    const file = e.target.files[0];
-    if (file) {
-        form.image = file;
-        imagePreview.value = URL.createObjectURL(file);
+    const files = Array.from(e.target.files || []);
+    for (const file of files) {
+        form.images.push(file);
+        imagePreviews.value.push({
+            url: URL.createObjectURL(file),
+            name: file.name,
+        });
     }
+    e.target.value = '';
+}
+
+function removeImage(idx) {
+    form.images.splice(idx, 1);
+    imagePreviews.value.splice(idx, 1);
+    if (form.default_image_index === idx) {
+        form.default_image_index = 0;
+    } else if (form.default_image_index > idx) {
+        form.default_image_index--;
+    }
+}
+
+function setDefaultImage(idx) {
+    form.default_image_index = idx;
 }
 
 // Quick Add State
@@ -526,27 +545,48 @@ required
                         <p v-if="form.errors.name" class="text-[11px] text-rose-600 mt-1">{{ form.errors.name }}</p>
                     </div>
 
-                    <!-- Product Image Upload -->
-                    <div class="md:col-span-2 pt-1">
-                        <label class="block text-xs font-semibold text-slate-700 mb-1">Product Photo / Thumbnail</label>
-                        <div class="flex items-center gap-4">
-                            <div class="w-16 h-16 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shrink-0">
-                                <img v-if="imagePreview" :src="imagePreview" alt="Preview" class="w-full h-full object-cover" />
-                                <svg v-else class="w-6 h-6 text-slate-300" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                                </svg>
+                    <!-- Product Images Upload -->
+                    <div class="md:col-span-2 pt-1 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <label class="block text-xs font-semibold text-slate-700">Product Photos (Choose Default for POS)</label>
+                            <span class="text-[11px] text-slate-400">PNG, JPG, or WebP up to 3MB each</span>
+                        </div>
+                        <div class="flex flex-wrap gap-3">
+                            <div
+                                v-for="(img, idx) in imagePreviews"
+                                :key="idx"
+                                class="relative w-24 h-24 rounded-xl border overflow-hidden bg-slate-50 shrink-0"
+                                :class="form.default_image_index === idx ? 'border-indigo-500 ring-2 ring-indigo-500/40' : 'border-slate-200'"
+                            >
+                                <img :src="img.url" :alt="img.name" class="w-full h-full object-cover" />
+                                <button
+                                    type="button"
+                                    @click="removeImage(idx)"
+                                    class="absolute top-1 right-1 z-10 w-5 h-5 rounded-full bg-rose-600 text-white text-xs font-bold leading-none flex items-center justify-center shadow hover:bg-rose-700 cursor-pointer"
+                                    title="Remove photo"
+                                >&times;</button>
+                                <button
+                                    type="button"
+                                    @click="setDefaultImage(idx)"
+                                    class="absolute bottom-1 left-1 right-1 py-0.5 px-1.5 rounded-md text-[10px] font-bold text-center transition"
+                                    :class="form.default_image_index === idx ? 'bg-indigo-600 text-white' : 'bg-white/90 text-slate-700 hover:bg-indigo-50'"
+                                >
+                                    {{ form.default_image_index === idx ? 'Default (POS)' : 'Set Default' }}
+                                </button>
                             </div>
-                            <div class="flex-1">
+                            <label class="w-24 h-24 rounded-xl border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-indigo-50/40 bg-slate-50 flex flex-col items-center justify-center cursor-pointer transition shrink-0 text-slate-400 hover:text-indigo-600">
+                                <span class="text-2xl font-light leading-none">+</span>
+                                <span class="text-[10px] font-semibold mt-1">Add Photo</span>
                                 <input
                                     type="file"
                                     accept="image/*"
+                                    multiple
                                     @change="handleImageChange"
-                                    class="text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer"
+                                    class="hidden"
                                 />
-                                <p class="text-[11px] text-slate-400 mt-1">PNG, JPG, or WebP up to 3MB. Displayed on the POS terminal cards.</p>
-                                <p v-if="form.errors.image" class="text-[11px] text-rose-600 mt-0.5">{{ form.errors.image }}</p>
-                            </div>
+                            </label>
                         </div>
+                        <p v-if="form.errors.images || form.errors['images.0']" class="text-[11px] text-rose-600 mt-0.5">{{ form.errors.images || form.errors['images.0'] }}</p>
                     </div>
 
                     <!-- SKU with Auto Generator -->

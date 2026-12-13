@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('team_id')->constrained()->cascadeOnDelete();
             $table->string('name');
+            $table->string('type')->default('outlet');
             $table->string('code')->nullable();
             $table->string('address')->nullable();
             $table->string('phone')->nullable();

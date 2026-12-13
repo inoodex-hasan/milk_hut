@@ -5,15 +5,17 @@
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Header scroll effect (blur & subtle border shadow)
   const siteHeader = document.getElementById('siteHeader');
-  const handleScroll = () => {
-    if (window.scrollY > 20) {
-      siteHeader.classList.add('scrolled');
-    } else {
-      siteHeader.classList.remove('scrolled');
-    }
-  };
-  window.addEventListener('scroll', handleScroll, { passive: true });
-  handleScroll();
+  if (siteHeader) {
+    const handleScroll = () => {
+      if (window.scrollY > 20) {
+        siteHeader.classList.add('scrolled');
+      } else {
+        siteHeader.classList.remove('scrolled');
+      }
+    };
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+  }
 
   // 2. Navigation Active State Handling
   const navLinks = document.querySelectorAll('.nav-item-link, .mobile-nav-link');

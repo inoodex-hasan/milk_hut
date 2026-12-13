@@ -54,10 +54,10 @@ const form = useForm({
     maintenance_message: props.settings.maintenance_message || 'We are performing scheduled maintenance. Please check back shortly.',
     logo: null,
     favicon: null,
-    sms_driver: props.settings.sms_driver || 'bulksmsbd',
+    sms_driver: props.settings.sms_driver || '',
     bulksmsbd_api_key: props.settings.bulksmsbd_api_key || '',
     bulksmsbd_sender_id: props.settings.bulksmsbd_sender_id || '',
-    bulksmsbd_endpoint: props.settings.bulksmsbd_endpoint || 'https://bulksmsbd.net/api/smsapi',
+    bulksmsbd_endpoint: props.settings.bulksmsbd_endpoint || '',
     legal_name: props.settings.legal_name || '',
     email: props.settings.email || '',
     phone: props.settings.phone || '',
@@ -953,7 +953,7 @@ class="w-full text-sm font-mono px-3 py-2 bg-slate-50 border border-slate-200 ro
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">API Key</label>
-                            <input v-model="form.bulksmsbd_api_key" type="password" maxlength="255" placeholder="••••••••" class="w-full text-sm px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" />
+                            <input v-model="form.bulksmsbd_api_key" type="password" autocomplete="new-password" maxlength="255" placeholder="••••••••" class="w-full text-sm px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl" />
                         </div>
                         <div>
                             <label class="block text-xs font-semibold text-slate-600 uppercase mb-1">API Endpoint</label>

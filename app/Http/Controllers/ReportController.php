@@ -14,6 +14,7 @@ use App\Exports\StockAgingExport;
 use App\Exports\StockMovementsExport;
 use App\Exports\StockValuationExport;
 use App\Models\Product;
+use App\Models\StockLevel;
 use App\Models\ProductCategory;
 use App\Models\StockMovement;
 use App\Models\Warehouse;
@@ -432,15 +433,23 @@ class ReportController extends Controller
     protected function getLowStockData(int $teamId, ?string $search = null): array
     {
         $query = Product::with(['category', 'stockLevels.warehouse'])
-            ->where('team_id', $teamId)
-            ->where('is_active', true)
-            ->where('reorder_level', '>', 0)
-            ->whereRaw('(SELECT COALESCE(SUM(quantity), 0) FROM stock_levels WHERE stock_levels.product_id = products.id) <= products.reorder_level');
+            ->select('products.*')
+            ->leftJoinSub(
+                StockLevel::select('product_id')->selectRaw('COALESCE(SUM(quantity), 0) as total_qty')->groupBy('product_id'),
+                'sl',
+                'sl.product_id',
+                '=',
+                'products.id'
+            )
+            ->where('products.team_id', $teamId)
+            ->where('products.is_active', true)
+            ->where('products.reorder_level', '>', 0)
+            ->whereRaw('COALESCE(sl.total_qty, 0) <= products.reorder_level');
 
         if (!empty($search)) {
             $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', '%' . $search . '%')
-                  ->orWhere('sku', 'like', '%' . $search . '%');
+                $q->where('products.name', 'like', '%' . $search . '%')
+                  ->orWhere('products.sku', 'like', '%' . $search . '%');
             });
         }
 

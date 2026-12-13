@@ -19,6 +19,8 @@ return new class extends Migration
             $table->string('name');
             $table->string('sku');
             $table->string('barcode')->nullable();
+            $table->string('image')->nullable();
+            $table->json('images')->nullable();
             $table->text('description')->nullable();
             $table->string('unit')->default('pcs'); // pcs, kg, box, etc.
             $table->decimal('cost_price', 15, 2)->default(0.00);

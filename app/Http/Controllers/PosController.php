@@ -7,7 +7,6 @@ use App\Exceptions\InvalidStockOperationException;
 use App\Models\Brand;
 use App\Models\Customer;
 use App\Models\FinancialAccount;
-use App\Models\OrderChargeField;
 use App\Models\Product;
 use App\Models\ProductCategory;
 use App\Models\SalesOrder;
@@ -179,13 +178,7 @@ class PosController extends Controller
         $nextSeq = $lastOrder ? str_pad((int) substr($lastOrder->order_number, -4) + 1, 4, '0', STR_PAD_LEFT) : '0001';
         $nextOrderNumber = $prefix . $nextSeq;
 
-        $chargeFields = OrderChargeField::where('team_id', $teamId)
-            ->where('is_active', true)
-            ->whereIn('applies_to', ['sales', 'both'])
-            ->where('show_in_pos', true)
-            ->orderBy('sort_order')
-            ->orderBy('name')
-            ->get();
+        $chargeFields = [];
 
         return Inertia::render('POS/Index', [
             'warehouses' => $warehouses,

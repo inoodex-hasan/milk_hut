@@ -172,8 +172,11 @@ class StockTransferController extends Controller
                 'reason_code' => $validated['reason_code'] ?? (!empty($validated['sales_order_id']) ? 'remote_sale' : 'manual'),
                 'notes' => $validated['notes'] ?? null,
             ], $validated['items'], $teamId, Auth::user());
-        } catch (\Throwable $e) {
+        } catch (\App\Exceptions\InsufficientStockException | \App\Exceptions\InvalidStockOperationException | \InvalidArgumentException | \DomainException $e) {
             return back()->withInput()->withErrors(['general' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Stock transfer creation failed: ' . $e->getMessage());
+            return back()->withInput()->withErrors(['general' => 'Failed to create transfer request. Please try again.']);
         }
 
         return redirect()->route('stock-transfers.show', $transfer->id)
@@ -213,26 +216,20 @@ class StockTransferController extends Controller
     public function approve(Request $request, StockTransferRequest $transfer, StockTransferService $service)
     {
         $this->guardSource($transfer);
-        try {
-            $service->approve($transfer, Auth::user());
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Transfer {$transfer->transfer_number} approved. You can now dispatch the goods.");
+        return $this->runTransferAction(
+            fn () => $service->approve($transfer, Auth::user()),
+            "Transfer {$transfer->transfer_number} approved. You can now dispatch the goods."
+        );
     }
 
     public function reject(Request $request, StockTransferRequest $transfer, StockTransferService $service)
     {
         $this->guardSource($transfer);
         $validated = $request->validate(['reject_reason' => 'required|string|max:500']);
-        try {
-            $service->reject($transfer, Auth::user(), $validated['reject_reason']);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Transfer {$transfer->transfer_number} rejected.");
+        return $this->runTransferAction(
+            fn () => $service->reject($transfer, Auth::user(), $validated['reject_reason']),
+            "Transfer {$transfer->transfer_number} rejected."
+        );
     }
 
     public function dispatch(Request $request, StockTransferRequest $transfer, StockTransferService $service)
@@ -246,13 +243,10 @@ class StockTransferController extends Controller
 
         $quantities = collect($validated['items'])->pluck('dispatched_qty', 'id')->all();
 
-        try {
-            $service->dispatch($transfer, Auth::user(), $quantities);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Transfer {$transfer->transfer_number} dispatched from {$transfer->fromOutlet?->name}.");
+        return $this->runTransferAction(
+            fn () => $service->dispatch($transfer, Auth::user(), $quantities),
+            "Transfer {$transfer->transfer_number} dispatched from {$transfer->fromOutlet?->name}."
+        );
     }
 
     public function receive(Request $request, StockTransferRequest $transfer, StockTransferService $service)
@@ -266,13 +260,10 @@ class StockTransferController extends Controller
 
         $quantities = collect($validated['items'])->pluck('received_qty', 'id')->all();
 
-        try {
-            $service->receive($transfer, Auth::user(), $quantities);
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
-
-        return back()->with('success', "Goods received for transfer {$transfer->transfer_number}.");
+        return $this->runTransferAction(
+            fn () => $service->receive($transfer, Auth::user(), $quantities),
+            "Goods received for transfer {$transfer->transfer_number}."
+        );
     }
 
     public function cancel(Request $request, StockTransferRequest $transfer, StockTransferService $service)
@@ -285,13 +276,23 @@ class StockTransferController extends Controller
             'Only the requester or Central Admin can cancel this transfer.'
         );
 
-        try {
-            $service->cancel($transfer, Auth::user());
-        } catch (\Throwable $e) {
-            return back()->withErrors(['general' => $e->getMessage()]);
-        }
+        return $this->runTransferAction(
+            fn () => $service->cancel($transfer, Auth::user()),
+            "Transfer {$transfer->transfer_number} cancelled."
+        );
+    }
 
-        return back()->with('success', "Transfer {$transfer->transfer_number} cancelled.");
+    protected function runTransferAction(callable $fn, string $successMessage)
+    {
+        try {
+            $fn();
+            return back()->with('success', $successMessage);
+        } catch (\App\Exceptions\InsufficientStockException | \App\Exceptions\InvalidStockOperationException | \InvalidArgumentException | \DomainException $e) {
+            return back()->withErrors(['general' => $e->getMessage()]);
+        } catch (\Throwable $e) {
+            \Illuminate\Support\Facades\Log::error('Stock transfer action failed: ' . $e->getMessage());
+            return back()->withErrors(['general' => 'Operation failed. Please try again.']);
+        }
     }
 
     protected function guardSource(StockTransferRequest $transfer): void

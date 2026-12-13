@@ -18,10 +18,10 @@ class SingleClientSeeder extends Seeder
     public function run(): void
     {
         $owner = User::firstOrCreate(
-            ['email' => 'admin@company.com'],
+            ['email' => 'hello@admin.com'],
             [
                 'name' => 'Company Owner',
-                'password' => Hash::make('password'),
+                'password' => Hash::make('admin12345'),
                 'email_verified_at' => now(),
                 'phone_verified_at' => now(),
                 'is_super_admin' => false,

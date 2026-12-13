@@ -1,4 +1,4 @@
-<script setup>
+﻿<script setup>
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue';
 import { Link, usePage, router } from '@inertiajs/vue3';
 import { useTranslation } from '@/Utils/translations';
@@ -301,115 +301,6 @@ onUnmounted(() => {
                             </div>
                         </div>
 
-                        <div v-if="isSidebarExpanded" class="pt-2 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">{{ t('Platform Management') }}</div>
-                        <div v-else class="my-2 border-t border-slate-800/70 mx-1.5"></div>
-                        
-                        <Link 
-                            :href="route('admin.dashboard')" 
-                            :title="!isSidebarExpanded ? t('Platform Overview & Tenants') : ''"
-                            class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                            :class="[
-                                isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                                route().current('admin.dashboard') ? 'bg-amber-600 text-white shadow-sm shadow-amber-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                            ]"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                            </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Platform Overview & Tenants') }}</span>
-                        </Link>
-
-                        <Link 
-                            :href="route('admin.plans.index')" 
-                            :title="!isSidebarExpanded ? t('Subscription Plans') : ''"
-                            class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                            :class="[
-                                isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                                route().current('admin.plans.*') ? 'bg-amber-600 text-white shadow-sm shadow-amber-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                            ]"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                            </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Subscription Plans') }}</span>
-                        </Link>
-
-                        <Link 
-                            :href="route('admin.payments.index')" 
-                            :title="!isSidebarExpanded ? t('Payment Verifications') : ''"
-                            class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                            :class="[
-                                isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                                route().current('admin.payments.*') ? 'bg-amber-600 text-white shadow-sm shadow-amber-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                            ]"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                            </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Payment Verifications') }}</span>
-                        </Link>
-
-                        <Link 
-                            :href="route().has('admin.payment-accounts') ? route('admin.payment-accounts') : '/admin/payment-accounts'" 
-                            :title="!isSidebarExpanded ? t('Payment Accounts & Banking') : ''"
-                            class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                            :class="[
-                                isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                                route().has('admin.payment-accounts') && route().current('admin.payment-accounts*') ? 'bg-amber-600 text-white shadow-sm shadow-amber-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                            ]"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                            </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Payment Accounts & Banking') }}</span>
-                        </Link>
-
-                        <Link 
-                            :href="route('admin.site-settings')" 
-                            :title="!isSidebarExpanded ? t('Site Settings & Branding') : ''"
-                            class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                            :class="[
-                                isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                                route().current('admin.site-settings*') ? 'bg-amber-600 text-white shadow-sm shadow-amber-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                            ]"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                            </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Site Settings & Branding') }}</span>
-                        </Link>
-
-                        <Link 
-                            :href="route().has('admin.sms-gateway') ? route('admin.sms-gateway') : '/admin/sms-gateway'" 
-                            :title="!isSidebarExpanded ? t('SMS Gateway & Balance') : ''"
-                            class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                            :class="[
-                                isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                                route().has('admin.sms-gateway') && route().current('admin.sms-gateway*') ? 'bg-amber-600 text-white shadow-sm shadow-amber-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                            ]"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                            </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('SMS Gateway & Balance') }}</span>
-                        </Link>
-
-                        <Link 
-                            :href="route('admin.invoice-templates')" 
-                            :title="!isSidebarExpanded ? t('Invoice Templates') : ''"
-                            class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                            :class="[
-                                isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                                route().current('admin.invoice-templates*') ? 'bg-amber-600 text-white shadow-sm shadow-amber-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                            ]"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                            </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Invoice Templates') }}</span>
-                        </Link>
-
                         <div v-if="isSidebarExpanded" class="pt-3 pb-1 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">{{ t('Security & Account') }}</div>
                         <div v-else class="my-2 border-t border-slate-800/70 mx-1.5"></div>
 
@@ -483,7 +374,7 @@ onUnmounted(() => {
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
                             </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Quotations & Estimates') }}</span>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Quotations') }}</span>
                         </Link>
 
                         <Link 
@@ -498,7 +389,7 @@ onUnmounted(() => {
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                             </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Sales & Dispatches') }}</span>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Sales Orders') }}</span>
                         </Link>
 
                         <Link 
@@ -512,7 +403,7 @@ onUnmounted(() => {
                             ]"
                         >
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.842.739l.8 3.2a1 1 0 01-.364 1.118l-.97.583a11.06 11.06 0 006.34 6.34l.58-.97a1 1 0 011.119-.364l3.2.8A1 1 0 0121 16.72V20a2 2 0 01-2 2h-1C9.716 22 5 17.284 5 9V7a2 2 0 012-2h3z" />
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
                             </svg>
                             <span v-show="isSidebarExpanded" class="truncate">{{ t('Remote Sales') }}</span>
                         </Link>
@@ -533,21 +424,6 @@ onUnmounted(() => {
                         </Link>
 
                         <Link 
-                            :href="route('stock-transfers.index')" 
-                            :title="!isSidebarExpanded ? t('Stock Transfers') : ''"
-                            class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                            :class="[
-                                isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                                route().current('stock-transfers.*') ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                            ]"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
-                            </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Stock Transfers') }}</span>
-                        </Link>
-
-                        <Link 
                             :href="route('challans.index')" 
                             :title="!isSidebarExpanded ? t('Delivery Challans') : ''"
                             class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
@@ -559,7 +435,7 @@ onUnmounted(() => {
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 4H6a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-2m-4-1v8m0 0l3-3m-3 3L9 8m-5 5h2.586a1 1 0 01.707.293l2.414 2.414a1 1 0 00.707.293h3.172a1 1 0 00.707-.293l2.414-2.414a1 1 0 01.707-.293H20" />
                             </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Delivery Challans') }}</span>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Challans') }}</span>
                         </Link>
 
                         <Link 
@@ -574,7 +450,7 @@ onUnmounted(() => {
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Customer Due Ledger') }}</span>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Customer Dues') }}</span>
                         </Link>
 
                         <Link 
@@ -589,7 +465,7 @@ onUnmounted(() => {
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 15v-1a4 4 0 00-4-4H8m0 0l3 3m-3-3l3-3m9 14V5a2 2 0 00-2-2H6a2 2 0 00-2 2v16l4-2 4 2 4-2 4 2z" />
                             </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Return Management') }}</span>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Returns') }}</span>
                         </Link>
 
                         <!-- Procurement & Vendors -->
@@ -610,7 +486,7 @@ onUnmounted(() => {
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Purchases & Inbound') }}</span>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Purchases') }}</span>
                         </Link>
 
                         <Link 
@@ -625,7 +501,7 @@ onUnmounted(() => {
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
                             </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Vendors & Suppliers') }}</span>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Vendors') }}</span>
                         </Link>
 
                         <Link 
@@ -640,7 +516,7 @@ onUnmounted(() => {
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2zM10 8.5a.5.5 0 11-1 0 .5.5 0 011 0zm5 5a.5.5 0 11-1 0 .5.5 0 011 0z" />
                             </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Vendor Due Ledger') }}</span>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Vendor Dues') }}</span>
                         </Link>
 
                         <!-- Inventory & Outlets -->
@@ -661,7 +537,22 @@ onUnmounted(() => {
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
                             </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Stock & Inventory') }}</span>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Stock') }}</span>
+                        </Link>
+
+                        <Link 
+                            :href="route('stock-transfers.index')" 
+                            :title="!isSidebarExpanded ? t('Stock Transfers') : ''"
+                            class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
+                            :class="[
+                                isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
+                                route().current('stock-transfers.*') ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
+                            ]"
+                        >
+                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                            </svg>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Stock Transfers') }}</span>
                         </Link>
 
                         <Link 
@@ -676,37 +567,22 @@ onUnmounted(() => {
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
                             </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Products & Catalog') }}</span>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Products') }}</span>
                         </Link>
 
                         <Link 
                             :href="route('categories.index')" 
-                            :title="!isSidebarExpanded ? t('Categories') : ''"
+                            :title="!isSidebarExpanded ? t('Categories & Brands') : ''"
                             class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
                             :class="[
                                 isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                                route().current('categories.*') ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
+                                (route().current('categories.*') || route().current('brands.*')) ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
                             ]"
                         >
                             <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
                             </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Categories') }}</span>
-                        </Link>
-
-                        <Link 
-                            :href="route('brands.index')" 
-                            :title="!isSidebarExpanded ? t('Brands') : ''"
-                            class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                            :class="[
-                                isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                                route().current('brands.*') ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                            ]"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z" />
-                            </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Brands') }}</span>
+                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Categories & Brands') }}</span>
                         </Link>
 
                         <Link 
@@ -723,58 +599,6 @@ onUnmounted(() => {
                             </svg>
                             <span v-show="isSidebarExpanded" class="truncate">{{ t('Outlets') }}</span>
                         </Link>
-
-                        <Link 
-                            :href="route('warranties.index')" 
-                            :title="!isSidebarExpanded ? t('Serials & Warranties') : ''"
-                            class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                            :class="[
-                                isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                                route().current('warranties.*') ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                            ]"
-                        >
-                            <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                            </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Serials & Warranties') }}</span>
-                        </Link>
-
-                    <!-- Services & Projects -->
-                    <div v-if="isSidebarExpanded" class="pt-4 pb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
-                        <span>{{ t('Services & Projects') }}</span>
-                    </div>
-                    <div v-else class="my-2 border-t border-slate-800/70 mx-1.5"></div>
-
-                    <Link 
-                        :href="route('services.index')" 
-                        :title="!isSidebarExpanded ? t('Services & Workshop') : ''"
-                        class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                        :class="[
-                            isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                            route().current('services.*') ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                        ]"
-                    >
-                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        </svg>
-                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Services & Workshop') }}</span>
-                    </Link>
-
-                    <Link 
-                        :href="route('projects.index')" 
-                        :title="!isSidebarExpanded ? t('Projects & Costing') : ''"
-                        class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                        :class="[
-                            isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                            route().current('projects.*') ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                        ]"
-                    >
-                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01" />
-                        </svg>
-                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Projects & Costing') }}</span>
-                    </Link>
 
                     <!-- HR & Payroll -->
                     <div v-if="isSidebarExpanded" class="pt-4 pb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400 flex items-center justify-between">
@@ -794,7 +618,7 @@ onUnmounted(() => {
                         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                         </svg>
-                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Staff & Employees') }}</span>
+                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Employees') }}</span>
                     </Link>
 
                     <Link 
@@ -809,7 +633,7 @@ onUnmounted(() => {
                         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                         </svg>
-                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Staff Payroll') }}</span>
+                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Payroll') }}</span>
                     </Link>
 
                     <!-- Accounting & Finance -->
@@ -830,7 +654,7 @@ onUnmounted(() => {
                         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 14v3m4-3v3m4-3v3M3 21h18M3 10h18M3 7l9-4 9 4M4 10h16v11H4V10z" />
                         </svg>
-                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Bank & MFS Accounts') }}</span>
+                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Bank Accounts') }}</span>
                     </Link>
 
                     <Link 
@@ -845,7 +669,7 @@ onUnmounted(() => {
                         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
                         </svg>
-                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Daily Expenses') }}</span>
+                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Expenses') }}</span>
                     </Link>
 
                     <Link 
@@ -969,7 +793,7 @@ onUnmounted(() => {
                         <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                         </svg>
-                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Reports & Valuation') }}</span>
+                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Reports') }}</span>
                     </Link>
 
                     <!-- Settings & Team -->
@@ -991,7 +815,7 @@ onUnmounted(() => {
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
                         </svg>
-                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Company & Branding') }}</span>
+                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Company') }}</span>
                     </Link>
 
                     <Link 
@@ -1009,36 +833,6 @@ onUnmounted(() => {
                         <span v-show="isSidebarExpanded" class="truncate">{{ t('Team & Roles') }}</span>
                     </Link>
 
-                    <Link 
-                        :href="route('settings.order-charges.index')" 
-                        :title="!isSidebarExpanded ? t('Additional Charges') : ''"
-                        class="flex items-center rounded-xl text-xs font-semibold transition-all group overflow-hidden whitespace-nowrap"
-                        :class="[
-                            isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5',
-                            route().current('settings.order-charges.*') ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30' : 'text-slate-400 hover:bg-slate-800/60 hover:text-slate-100'
-                        ]"
-                    >
-                        <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                        </svg>
-                        <span v-show="isSidebarExpanded" class="truncate">{{ t('Additional Charges') }}</span>
-                    </Link>
-
-                    <div v-if="isImpersonating" class="pt-3 pb-1">
-                        <Link 
-                            :href="route('admin.exit-tenant')" 
-                            method="post"
-                            as="button"
-                            :title="!isSidebarExpanded ? t('Exit Tenant Workspace') : ''"
-                            class="w-full flex items-center rounded-xl text-xs font-bold bg-amber-500/10 border border-amber-500/30 text-amber-400 hover:bg-amber-500/20 hover:text-amber-300 transition-all overflow-hidden whitespace-nowrap cursor-pointer"
-                            :class="isSidebarExpanded ? 'gap-3 px-3.5 py-2.5' : 'justify-center p-2.5'"
-                        >
-                            <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                            </svg>
-                            <span v-show="isSidebarExpanded" class="truncate">{{ t('Exit Tenant Workspace') }}</span>
-                        </Link>
-                    </div>
                     </template>
                 </nav>
             </div>
@@ -1050,61 +844,6 @@ onUnmounted(() => {
             class="flex-1 flex flex-col min-h-screen min-w-0 w-full transition-[padding] duration-300"
             :class="isSidebarPinned ? 'md:pl-64' : 'md:pl-[72px]'"
         >
-            <!-- Maintenance Mode Banner for Super Admins -->
-            <div 
-                v-if="siteSettings?.maintenance_mode && isSuperAdmin" 
-                class="bg-rose-600 text-white px-3 sm:px-4 md:px-8 py-2 text-xs font-semibold flex items-center justify-between relative z-30 shrink-0 shadow-sm border-b border-rose-500 gap-2"
-            >
-                <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 truncate">
-                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/20 text-white shrink-0">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                    </span>
-                    <span class="text-[11px] sm:text-xs truncate">
-                        <strong>Maintenance Mode is Active:</strong> Public visitors and non-admin tenants see the 503 maintenance page.
-                    </span>
-                </div>
-                <Link 
-                    :href="route('admin.site-settings') + '?tab=maintenance'" 
-                    class="shrink-0 px-2 sm:px-3 py-1 rounded-md bg-white text-rose-900 font-bold hover:bg-rose-50 text-[10px] sm:text-[11px] shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
-                >
-                    <span>Manage</span>
-                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-                    </svg>
-                </Link>
-            </div>
-
-            <!-- Impersonation Alert Banner for Super Admin -->
-            <div 
-                v-if="isImpersonating" 
-                class="bg-amber-600 text-white px-3 sm:px-4 md:px-8 py-2 text-xs font-semibold flex items-center justify-between relative z-30 shrink-0 shadow-sm border-b border-amber-500 gap-2"
-            >
-                <div class="flex items-center gap-1.5 sm:gap-2 min-w-0 flex-1 truncate">
-                    <span class="inline-flex items-center justify-center w-5 h-5 rounded-full bg-white/20 text-white shrink-0">
-                        <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-                        </svg>
-                    </span>
-                    <span class="text-[11px] sm:text-xs truncate">
-                        <span class="sm:hidden">Viewing <strong>{{ currentTeam?.name }}</strong></span>
-                        <span class="hidden sm:inline">Super Admin Mode: Viewing tenant workspace <strong class="underline decoration-white/40">{{ currentTeam?.name }}</strong>. All actions operate on this tenant.</span>
-                    </span>
-                </div>
-                <Link 
-                    :href="route('admin.exit-tenant')" 
-                    method="post"
-                    as="button"
-                    class="shrink-0 px-2 sm:px-3 py-1 rounded-md bg-white text-amber-900 font-bold hover:bg-amber-50 text-[10px] sm:text-[11px] shadow-xs transition-colors flex items-center gap-1 cursor-pointer"
-                >
-                    <span>Exit</span>
-                    <span class="hidden sm:inline">Workspace</span>
-                    <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                    </svg>
-                </Link>
-            </div>
 
             <!-- Top App Bar -->
             <header class="bg-white border-b border-slate-200 px-3 sm:px-4 md:px-8 py-2 md:py-0 md:h-16 flex flex-wrap md:flex-nowrap items-center justify-between gap-y-2 gap-x-2 sm:gap-x-4 sticky top-0 z-40 shadow-xs">
@@ -1178,21 +917,21 @@ onUnmounted(() => {
 
                     <!-- Quick Currency Pill -->
                     <div v-if="currentTeam" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-medium border border-slate-200">
-                        <span class="text-indigo-600 font-bold">{{ currentTeam.currency_symbol || '৳' }}</span>
+                        <span class="text-indigo-600 font-bold">{{ currentTeam.currency_symbol || 'à§³' }}</span>
                         <span>{{ currentTeam.currency_code || 'BDT' }}</span>
                     </div>
 
-                    <!-- Language Switcher Pill (EN / বাংলা) -->
+                    <!-- Language Switcher Pill (EN / à¦¬à¦¾à¦‚à¦²à¦¾) -->
                     <button 
                         type="button"
                         @click="toggleLang"
                         class="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-xl border border-slate-200/90 bg-slate-50 hover:bg-slate-100/90 text-slate-700 text-xs font-bold transition-all shadow-2xs hover:border-slate-300 active:scale-95 cursor-pointer"
-                        :title="currentLang === 'bn' ? 'Switch to English' : 'বাংলা ভাষায় দেখুন'"
+                        :title="currentLang === 'bn' ? 'Switch to English' : 'Switch to Bangla'"
                         aria-label="Toggle language"
                     >
-                        <span class="text-xs">🌐</span>
+                        <svg class="w-3.5 h-3.5 text-slate-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" /></svg>
                         <span class="font-extrabold text-[11px] tracking-wide" :class="currentLang === 'bn' ? 'text-indigo-600' : 'text-slate-700'">
-                            {{ currentLang === 'bn' ? 'বাংলা' : 'EN' }}
+                            {{ currentLang === 'bn' ? 'BN' : 'EN' }}
                         </span>
                     </button>
 
@@ -1356,93 +1095,6 @@ onUnmounted(() => {
                                 <p class="text-[11px] text-slate-500 truncate">{{ user?.email }}</p>
                             </div>
 
-                            <!-- Super Admin Platform Control Links -->
-                            <div v-if="isSuperAdmin" class="py-1 bg-amber-50/30">
-                                <Link 
-                                    :href="route('admin.dashboard')" 
-                                    @click="topUserMenuOpen = false"
-                                    class="flex items-center gap-2 px-4 py-2 text-xs text-amber-900 hover:bg-amber-50 font-bold transition cursor-pointer"
-                                >
-                                    <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-                                    </svg>
-                                    <span>{{ t('Platform Control Panel') }}</span>
-                                </Link>
-                                <Link 
-                                    :href="route('admin.plans.index')" 
-                                    @click="topUserMenuOpen = false"
-                                    class="flex items-center gap-2 px-4 py-2 text-xs text-slate-700 hover:bg-amber-50 hover:text-amber-800 font-medium transition cursor-pointer"
-                                >
-                                    <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-                                    </svg>
-                                    <span>{{ t('Subscription Plans') }}</span>
-                                </Link>
-                                <Link 
-                                    :href="route('admin.payments.index')" 
-                                    @click="topUserMenuOpen = false"
-                                    class="flex items-center gap-2 px-4 py-2 text-xs text-slate-700 hover:bg-amber-50 hover:text-amber-800 font-medium transition cursor-pointer"
-                                >
-                                    <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                    </svg>
-                                    <span>{{ t('Payment Verifications') }}</span>
-                                </Link>
-                                <Link 
-                                    :href="route().has('admin.payment-accounts') ? route('admin.payment-accounts') : '/admin/payment-accounts'" 
-                                    @click="topUserMenuOpen = false"
-                                    class="flex items-center gap-2 px-4 py-2 text-xs text-slate-700 hover:bg-amber-50 hover:text-amber-800 font-medium transition cursor-pointer"
-                                >
-                                    <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-                                    </svg>
-                                    <span>{{ t('Payment Accounts & Banking') }}</span>
-                                </Link>
-                                <Link 
-                                    :href="route('admin.site-settings')" 
-                                    @click="topUserMenuOpen = false"
-                                    class="flex items-center gap-2 px-4 py-2 text-xs text-slate-700 hover:bg-amber-50 hover:text-amber-800 font-medium transition cursor-pointer"
-                                >
-                                    <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                    </svg>
-                                    <span>{{ t('Site Settings & Branding') }}</span>
-                                </Link>
-                                <Link 
-                                    :href="route().has('admin.sms-gateway') ? route('admin.sms-gateway') : '/admin/sms-gateway'" 
-                                    @click="topUserMenuOpen = false"
-                                    class="flex items-center gap-2 px-4 py-2 text-xs text-slate-700 hover:bg-amber-50 hover:text-amber-800 font-medium transition cursor-pointer"
-                                >
-                                    <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
-                                    </svg>
-                                    <span>{{ t('SMS Gateway & Balance') }}</span>
-                                </Link>
-                                <Link 
-                                    :href="route('admin.invoice-templates')" 
-                                    @click="topUserMenuOpen = false"
-                                    class="flex items-center gap-2 px-4 py-2 text-xs text-slate-700 hover:bg-amber-50 hover:text-amber-800 font-medium transition cursor-pointer"
-                                >
-                                    <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                                    </svg>
-                                    <span>{{ t('Invoice Templates') }}</span>
-                                </Link>
-                                <Link 
-                                    v-if="isImpersonating"
-                                    :href="route('admin.exit-tenant')" 
-                                    method="post"
-                                    as="button"
-                                    class="w-full text-left flex items-center gap-2 px-4 py-2 text-xs text-amber-700 hover:bg-amber-100 font-bold transition cursor-pointer"
-                                >
-                                    <svg class="w-4 h-4 text-amber-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                                    </svg>
-                                    <span>{{ t('Exit Tenant Workspace') }} &rarr;</span>
-                                </Link>
-                            </div>
-
                             <div class="py-1">
                                 <Link 
                                     :href="route('profile.show')" 
@@ -1477,16 +1129,6 @@ onUnmounted(() => {
                                         </svg>
                                         <span>{{ t('Team & Staff Roles') }}</span>
                                     </Link>
-                                    <!-- <Link 
-                                        :href="route('settings.order-charges.index')" 
-                                        @click="topUserMenuOpen = false"
-                                        class="flex items-center gap-2 px-4 py-2 text-xs text-slate-700 hover:bg-slate-50 hover:text-indigo-600 font-medium transition cursor-pointer"
-                                    >
-                                        <svg class="w-4 h-4 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        <span>{{ t('Additional Charges') }}</span>
-                                    </Link> -->
                                 </template>
                             </div>
 
