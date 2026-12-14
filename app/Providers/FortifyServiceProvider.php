@@ -88,6 +88,10 @@ class FortifyServiceProvider extends ServiceProvider
                 ]);
 
                 if (!$token || !$verify->json('success')) {
+                    \Illuminate\Support\Facades\Log::warning('Turnstile verification failed', [
+                        'has_token' => !empty($token),
+                        'response' => $verify->json(),
+                    ]);
                     throw \Illuminate\Validation\ValidationException::withMessages([
                         'cf-turnstile-response' => 'Please complete the Cloudflare Turnstile security check.',
                     ]);
