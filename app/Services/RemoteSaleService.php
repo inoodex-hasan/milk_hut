@@ -380,7 +380,7 @@ class RemoteSaleService
     protected function createChallan(SalesOrder $order, RemoteSaleDelivery $delivery): DeliveryChallan
     {
         $prefix = 'DC-' . Carbon::now()->format('Ymd') . '-';
-        $last = DeliveryChallan::where('team_id', $order->team_id)
+        $last = DeliveryChallan::withTrashed()->where('team_id', $order->team_id)
             ->where('challan_number', 'LIKE', $prefix . '%')
             ->latest('id')->first();
         $nextNum = $last ? str_pad((int) substr($last->challan_number, -4) + 1, 4, '0', STR_PAD_LEFT) : '0001';

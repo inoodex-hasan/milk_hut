@@ -73,7 +73,7 @@ class DeliveryChallanController extends Controller
         $selectedOrderId = $request->input('order_id');
 
         $prefix = 'DC-' . Carbon::now()->format('Ymd') . '-';
-        $last = DeliveryChallan::where('team_id', $teamId)->where('challan_number', 'LIKE', $prefix . '%')->latest('id')->first();
+        $last = DeliveryChallan::withTrashed()->where('team_id', $teamId)->where('challan_number', 'LIKE', $prefix . '%')->latest('id')->first();
         $nextNum = $last ? str_pad((int) substr($last->challan_number, -4) + 1, 4, '0', STR_PAD_LEFT) : '0001';
         $challanNumber = $prefix . $nextNum;
 
@@ -130,7 +130,7 @@ class DeliveryChallanController extends Controller
 
         return DB::transaction(function () use ($validated, $order, $teamId) {
             $prefix = 'DC-' . Carbon::now()->format('Ymd') . '-';
-            $last = DeliveryChallan::where('team_id', $teamId)->where('challan_number', 'LIKE', $prefix . '%')->latest('id')->first();
+            $last = DeliveryChallan::withTrashed()->where('team_id', $teamId)->where('challan_number', 'LIKE', $prefix . '%')->latest('id')->first();
             $nextNum = $last ? str_pad((int) substr($last->challan_number, -4) + 1, 4, '0', STR_PAD_LEFT) : '0001';
             $challanNumber = $prefix . $nextNum;
 

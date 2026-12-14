@@ -21,7 +21,7 @@ class HrService
 
             $code = $data['employee_code'] ?? null;
             if (empty($code)) {
-                $lastEmp = Employee::where('team_id', $teamId)->latest('id')->first();
+                $lastEmp = Employee::withTrashed()->where('team_id', $teamId)->latest('id')->first();
                 $nextNum = $lastEmp ? str_pad($lastEmp->id + 1, 4, '0', STR_PAD_LEFT) : '0001';
                 $code = 'EMP-' . $nextNum;
             }

@@ -306,7 +306,7 @@ class SalesOrderService
     {
         $prefix = 'SO-' . Carbon::now()->format('Ymd') . '-';
 
-        $lastOrder = SalesOrder::where('team_id', $teamId)
+        $lastOrder = SalesOrder::withTrashed()->where('team_id', $teamId)
             ->where('order_number', 'LIKE', $prefix . '%')
             ->lockForUpdate()
             ->latest('id')

@@ -501,7 +501,7 @@ class PurchaseOrderService
     {
         $prefix = 'PO-' . Carbon::now()->format('Ymd') . '-';
         
-        $lastOrder = PurchaseOrder::where('team_id', $teamId)
+        $lastOrder = PurchaseOrder::withTrashed()->where('team_id', $teamId)
             ->where('order_number', 'LIKE', $prefix . '%')
             ->lockForUpdate()
             ->latest('id')

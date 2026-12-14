@@ -91,7 +91,7 @@ class QuotationController extends Controller
         $warehouses = Warehouse::where('team_id', $teamId)->where('is_active', true)->orderBy('name')->get();
 
         $prefix = 'QT-' . Carbon::now()->format('Ymd') . '-';
-        $last = Quotation::where('team_id', $teamId)->where('quotation_number', 'LIKE', $prefix . '%')->latest('id')->first();
+        $last = Quotation::withTrashed()->where('team_id', $teamId)->where('quotation_number', 'LIKE', $prefix . '%')->latest('id')->first();
         $nextNum = $last ? str_pad((int) substr($last->quotation_number, -4) + 1, 4, '0', STR_PAD_LEFT) : '0001';
         $quotationNumber = $prefix . $nextNum;
 
@@ -155,7 +155,7 @@ class QuotationController extends Controller
             }
 
             $prefix = 'QT-' . Carbon::now()->format('Ymd') . '-';
-            $last = Quotation::where('team_id', $teamId)->where('quotation_number', 'LIKE', $prefix . '%')->latest('id')->first();
+            $last = Quotation::withTrashed()->where('team_id', $teamId)->where('quotation_number', 'LIKE', $prefix . '%')->latest('id')->first();
             $nextNum = $last ? str_pad((int) substr($last->quotation_number, -4) + 1, 4, '0', STR_PAD_LEFT) : '0001';
             $quotationNumber = $prefix . $nextNum;
 
