@@ -219,8 +219,9 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['layouts.landing', 'landing.*', 'welcome', 'privacy', 'terms', 'auth.*'], function ($view) {
             $hasTable = Schema::hasTable('site_settings');
             $get = fn (string $key, $default = null) => $hasTable ? SiteSetting::get($key, $default) : $default;
+            $team = Schema::hasTable('teams') ? \App\Models\Team::first() : null;
 
-            $logoPath = $get('logo_path');
+            $logoPath = $team?->logo_path ?: $get('logo_path');
             $faviconPath = $get('favicon_path');
             $defaultLogo = asset('assets/images/inomanage.png');
             $logoUrl = null;
@@ -280,7 +281,7 @@ class AppServiceProvider extends ServiceProvider
             }
 
             $view->with('siteSettings', [
-                'brand_name' => $get('brand_name') ?: 'InoManage',
+                'brand_name' => $team?->name ?: $get('brand_name') ?: 'InoManage',
                 'brand_tagline' => $get('brand_tagline') ?: 'CLOUD INVENTORY PLATFORM',
                 'site_title' => $get('site_title') ?: 'InoManage ERP - Cloud Inventory Platform',
                 'support_email' => $get('support_email') ?: 'support@inomanage.com',
