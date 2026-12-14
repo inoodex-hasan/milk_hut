@@ -79,7 +79,7 @@ class FortifyServiceProvider extends ServiceProvider
 
         // Support authentication via either Email or Mobile Phone Number
         Fortify::authenticateUsing(function (Request $request) {
-            if (($secret = config('services.turnstile.secret_key')) && !app()->environment('testing')) {
+            if (($secret = config('services.turnstile.secret_key')) && !app()->environment('testing') && !$request->attributes->get('turnstile_verified')) {
                 $token = (string) $request->input('cf-turnstile-response');
                 $verify = \Illuminate\Support\Facades\Http::asForm()->post('https://challenges.cloudflare.com/turnstile/v0/siteverify', [
                     'secret' => $secret,
@@ -96,6 +96,8 @@ class FortifyServiceProvider extends ServiceProvider
                         'cf-turnstile-response' => 'Please complete the Cloudflare Turnstile security check.',
                     ]);
                 }
+
+                $request->attributes->set('turnstile_verified', true);
             }
 
             $loginInput = trim((string) $request->input('email'));
